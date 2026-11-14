@@ -1,5 +1,6 @@
 ---
-title: "Operator and Mode Sample Size Requirement"
+title: "Draft Sample Sizes by Operator and Mode"
+subtitle: "Weekday and weekend, 4-year and 2-year options"
 format:
   html:
     toc: true
@@ -10,39 +11,75 @@ execute:
   warning: false
 ---
 
-This document has five steps. Step 1 prepares the operator and mode ridership data. Step 2 calculates the sample size requirement for the standard 3% and 5% margins of error from the Step 1 main output. Step 3 calculates it for margins of error specified by the user for the 4-year and 2-year options. Step 4 solves for the margins of error that keep the totals within the sample size limits for each option. Step 5 puts the Step 4 results in one draft table of weekday and weekend sample sizes for the 4-year and 2-year options.
+This analysis determines the sample sizes required to achieve representativeness at the operator and mode level. The methodology consists of six parts:
+
+- Part 1: Prepares the operator- and mode-level ridership data used in the analysis.
+- Part 2: Calculates the required sample sizes using standard margins of error (MoE) of 3% and 5%, based on the ridership data prepared in Part 1, not tied to the 4-year and 2-year options.
+- Part 3: Calculates the required sample sizes using a user-specified MoE for both the 4-year and 2-year options.
+- Part 4: Determines the MoE needed to keep the total required sample sizes within the limits established for each option.
+- Part 5: Summarizes the results from Part 4 in tables showing weekday and weekend sample sizes for the 4-year and 2-year options, formatted for external sharing.
+- Part 6: Allocates the 2-year and 4-year budgets across operators in proportion to their sample sizes, and shows the cost each operator would bear under two scenarios.
+
+The primary objective is to prepare a supporting attachment to the PowerPoint presentation for the TPS Refresh discussion.
+
+Parts 4, 5, and 6 are essential to producing the attachment, while Parts 2 and 3 provide additional reference analyses. Although not strictly necessary for the final deliverable, these analyses offer useful context for understanding how different MoE assumptions affect sample size requirements.
 
 # Approach
 
-The draft sample size targets are calculated under these constraints (the starting values; Step 5 shows the values used in each run):
+The draft sample size targets are calculated under these constraints (the starting values; Part 5 shows the values used in each run):
 
 - **4-year option:** the number of weekday samples must not exceed 42,000, and the number of weekday + weekend samples must not exceed 48,000.
 - **2-year option:** the number of weekday samples must not exceed 16,000, and the number of weekday + weekend samples must not exceed 19,000.
 
-Based on these constraints, the sample size calculation solves for the margin of error (MOE) that meets them, for weekday and weekend. It also keeps the sampling rate (sample size divided by ridership) for every operator and mode at or below 20%; a sample size that would be over that is capped. Steps 1 to 4 prepare the data, calculate sample sizes for set margins of error, and solve for the margins of error; Step 5 is the draft table.
+Based on these constraints, the sample size calculation solves for the margin of error (MOE) that meets them, for weekday and weekend. It also keeps the sampling rate (sample size divided by ridership) for every operator and mode at or below 20%; a sample size that would be over that is capped. Parts 1 to 4 prepare the data, calculate sample sizes for set margins of error, and solve for the margins of error; Part 5 is the draft table.
+
+**Rationale for Sample Size Targets and Cost Assumptions**
+
+The 48,000 sample size target for the 4-year option was established at approximately twice the sample size of the 2023 Regional Snapshot, while maintaining a similar weekday-to-weekend distribution. The 19,000 sample size limit for the 2-year option is based on an anticipated annual MTC budget of $500,000–$600,000.
+
+The cost ranges reflect staff's best estimates, informed by cost components from previous surveys and proposals, as well as recent preliminary estimates provided by vendors. Ranges are used to account for the considerable variation in vendor estimates.
+
+# Input data sources
+
+This analysis uses 7 input files:
+
+| File | Source |
+| --- | --- |
+| `June 2026 Complete Monthly Ridership (with adjustments and estimates)_260803.xlsx`, sheet `UPT`, column `6/2026` | `E:\Box\Modeling and Surveys\Share Data\national-transit-database\Source` |
+| `MonthlyToTypicalWeekdayRidership.xlsx`, sheet `MonthlyToTypicalWeekday` | `E:\Box\Modeling and Surveys\Share Data\national-transit-database` |
+| `Snapshot_2023_by_operator_and_mode.csv` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Snapshot Sample Rates |
+| `Snapshot_2023_proposed_targets.csv` | https://mtc.ca.gov/digital-library/5093404-2023-2024-snapshot-survey-sampling-plan (stored in `INPUT_DIR`) |
+| `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, first sheet | `INPUT_DIR` (`input_SampleSizeCalcs`), used to split Dumbarton Express from AC Transit |
+| `Rolling_survey_achieved_samples.csv` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates (stored in `INPUT_DIR`), used in Part 5 |
+
+`Ridership_of_operators_not_in_NTD.csv`:
+
+For Rio Vista Delta Breeze, data is from March 2026. Source: https://app.asana.com/1/11860278793487/project/12291104512642/task/1215684471454962?focus=true\
+For union city, data is from April 2025. Source: https://mtcdrive.app.box.com/file/2566854836683?v=UnionCity2025Onboard\
+For vacaville city coach, data is from FY26. Source: https://app.asana.com/1/11860278793487/task/1215681821947673/comment/1216608435494691?focus=true
 
 # User settings
 
-The values below are the ones a user is expected to change. Each is a number in a code cell that is shown unfolded in the rendered document. To change one, edit it in the .qmd file, save, and render again with the Render button in VS Code or `quarto render Sample_Size_For_Operator_Mode.qmd` from the project folder. Close any output CSV that is open in Excel before rendering, because Excel locks the file and the render fails. To also make the PDF of the final table, render `Step5_Draft_Table_PDF.qmd` after this document, or run `quarto render` from the project folder to render both in order.
+The values below are the ones a user is expected to change. Each is a number in a code cell that is shown unfolded in the rendered document. To change one, edit it in the .qmd file, save, and render again with the Render button in VS Code or `quarto render Sample_Size_For_Operator_Mode.qmd` from the project folder. Close any output CSV that is open in Excel before rendering, because Excel locks the file and the render fails. Every render also writes the introduction, draft table, and Part 6 cost tables to `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx`. Close that file in Excel before rendering too.
 
-| Setting | Step | Where it is set | Starting value | What it does |
+| Setting | Part | Where it is set | Starting value | What it does |
 | --- | --- | --- | --- | --- |
-| Input files | 1 | `INPUT_DIR` in the Step 1 "Setup" code cell (folded): the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `NTD_UPT_latest.csv`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv` | The ridership data, and the proposed targets from the 2023 Snapshot Survey sampling plan. Replace the files in that folder, keeping the same column names, or change `INPUT_DIR` to use another folder. |
-| `OPERATOR_ALIASES`, `SNAPSHOT_OPERATORS_IN_NTD_TOTAL`, `OPERATOR_DISPLAY_NAMES` | 1 | Step 1, "Setup" code cell (folded) | Four NTD name aliases, Dumbarton counted inside AC Transit, and a clean display name for each operator | Match operator names between the files, and set the clean operator names shown in tables and the PDF. Add an entry when a new operator name does not match; the render stops with a message if an operator has no display name. |
-| `CONFIDENCE_LEVEL` | 2, 3, 4 | "Settings for Steps 2 to 4" | 0.95 | Confidence level, as a number between 0 and 1. |
-| `PROPORTION` | 2, 3, 4 | "Settings for Steps 2 to 4" | 0.5 | Expected proportion. 0.5 is the most conservative and gives the largest sample. |
-| `MAX_SAMPLING_RATE` | 2, 3, 4 | "Settings for Steps 2 to 4" | 0.20 | Cap on sample size as a share of ridership. A sample size over the cap is reduced to the cap, rounded down. |
+| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, `Rolling_survey_achieved_samples.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the AC Transit OD report route table used to split Dumbarton from AC Transit, and the rolling sample rates used in Part 5. Replace the files keeping the same sheet and column names, or change the paths. |
+| `OPERATOR_ALIASES`, `SNAPSHOT_OPERATORS_IN_NTD_TOTAL`, `OPERATOR_DISPLAY_NAMES` | 1 | Part 1, "Setup" code cell (folded) | Four NTD name aliases, Dumbarton grouped with AC Transit's NTD total, and a clean display name for each operator | Match operator names between the files, and set the clean operator names shown in tables and the Excel output. Add an entry when a new operator name does not match; the render stops with a message if an operator has no display name. |
+| `CONFIDENCE_LEVEL` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.95 | Confidence level, as a number between 0 and 1. |
+| `PROPORTION` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.5 | Expected proportion. 0.5 is the most conservative and gives the largest sample. |
+| `MAX_SAMPLING_RATE` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.20 | Cap on sample size as a share of ridership. A sample size over the cap is reduced to the cap, rounded down. |
 | `USER_MARGINS_OF_ERROR` | 3 | "Margins of error for the 4-year and 2-year options" | 4-year: 0.02 weekday, 0.06 weekend. 2-year: 0.04 weekday, 0.08 weekend | The margin of error for each option and day type. |
-| Sample size limits (four numbers) | 4 | "Sample size limits" | 4-year: 42,000 weekday, 48,000 weekday + weekend. 2-year: 16,000 weekday, 19,000 weekday + weekend | The most samples allowed in total. Step 4 solves for the margins of error that fit. |
-| `MOE_STEP`, `MAX_MOE` | 4 | Step 4, setup code cell (folded) | 0.0001, 0.5 | Advanced. The precision (0.01 percentage point) and upper bound of the margin of error search. |
+| Sample size limits (four numbers) | 4 | "Sample size limits" | 4-year: 42,000 weekday, 48,000 weekday + weekend. 2-year: 16,000 weekday, 19,000 weekday + weekend | The most samples allowed in total. Part 4 solves for the margins of error that fit. |
+| `MOE_STEP`, `MAX_MOE` | 4 | Part 4, setup code cell (folded) | 0.0001, 0.5 | Advanced. The precision (0.01 percentage point) and upper bound of the margin of error search. |
 
-The standard margins of error for Step 2 (3% and 5%) are fixed and are not meant to be changed, because their labels appear in the column names and checks.
+The standard margins of error for Part 2 (3% and 5%) are fixed and are not meant to be changed, because their labels appear in the column names and checks.
 
-# Step 1: Data Prep
+# Part 1: Data Prep
 
 ## Purpose
 
-This analysis allocates each operator's NTD weekday and weekend unlinked passenger trips (UPT) across the modes reported in the 2023 snapshot. The snapshot values are used as allocation weights; the NTD values remain the source totals. The weighted columns of the snapshot file (`WEEKDAY weighted`, `WEEKEND weighted`) set the mode splits. The sample columns (`WEEKDAY samples`, `WEEKEND samples`) are the surveys completed in the snapshot; they are carried through as reference points for the PDF table and do not affect the allocation.
+This analysis takes each operator's June 2026 unlinked passenger trips (UPT) from the NTD monthly ridership workbook and converts them to typical weekday and weekend ridership, using the monthly-to-typical ratios in `MonthlyToTypicalWeekdayRidership.xlsx`. The converted totals are then allocated across the Bus, Rail, and Ferry groups in the `3 Mode` column of the same workbook, using each group's June 2026 UPT as the weight. The converted NTD values remain the source totals. The sample columns of the 2023 snapshot (`WEEKDAY samples`, `WEEKEND samples`) are carried through as reference points for the Excel output and do not affect the allocation.
 
 ```{python}
 #| label: setup
@@ -51,6 +88,7 @@ import csv
 import math
 import re
 
+import pandas as pd
 from IPython.display import Markdown, display
 
 BASE_DIR = Path.cwd()
@@ -63,13 +101,22 @@ INPUT_DIR = Path(
 )
 assert INPUT_DIR.is_dir(), f"Input folder not found: {INPUT_DIR}"
 
-NTD_PATH = INPUT_DIR / "NTD_UPT_latest.csv"
+NTD_UPT_PATH = Path(
+    r"E:\Box\Modeling and Surveys\Share Data\national-transit-database\Source"
+    r"\June 2026 Complete Monthly Ridership (with adjustments and estimates)_260803.xlsx"
+)
+RATIO_PATH = Path(
+    r"E:\Box\Modeling and Surveys\Share Data\national-transit-database\MonthlyToTypicalWeekdayRidership.xlsx"
+)
+assert NTD_UPT_PATH.is_file(), f"NTD monthly ridership workbook not found: {NTD_UPT_PATH}"
+assert RATIO_PATH.is_file(), f"Monthly-to-typical ratio workbook not found: {RATIO_PATH}"
 SNAPSHOT_PATH = INPUT_DIR / "Snapshot_2023_by_operator_and_mode.csv"
 NON_NTD_PATH = INPUT_DIR / "Ridership_of_operators_not_in_NTD.csv"
 PLAN_TARGETS_PATH = INPUT_DIR / "Snapshot_2023_proposed_targets.csv"
+DUMBARTON_SPLIT_PATH = INPUT_DIR / "Table 8 of AC Transit OD Report Final 6.10.26.xlsx"
+ROLLING_PATH = INPUT_DIR / "Rolling_survey_achieved_samples.csv"
 
-WEEKDAY_NTD = "Avg. Est Weekday UPT by Operator/Year/Month"
-WEEKEND_NTD = "Avg. Est Weekend UPT by Operator/Year/Month"
+NTD_MONTH = "6/2026"
 SNAPSHOT_COMBINED = "Survey Tech & Canonical Operator (Combined)"
 
 OPERATOR_ALIASES = {
@@ -79,10 +126,35 @@ OPERATOR_ALIASES = {
     "WETA": "SF BAY FERRY",
 }
 
+# NTD IDs of the operators read from the UPT tab. Dumbarton is not listed because its trips sit under AC Transit (same NTD ID).
+NTD_ID_BY_OPERATOR = {
+    "AC TRANSIT": 90014,
+    "ACE": 90182,
+    "BART": 90003,
+    "CALTRAIN": 90134,
+    "COUNTY CONNECTION": 90078,
+    "FAST": 90092,
+    "GOLDEN GATE TRANSIT": 90016,
+    "LAVTA": 90144,
+    "MARIN TRANSIT": 90234,
+    "NAPA VINE": 90088,
+    "PETALUMA TRANSIT": 90213,
+    "SF BAY FERRY": 90225,
+    "MUNI": 90015,
+    "SAMTRANS": 90009,
+    "SANTA ROSA CITYBUS": 90017,
+    "SMART": 90299,
+    "SOLTRANS": 90232,
+    "SONOMA COUNTY TRANSIT": 90089,
+    "TRI DELTA": 90162,
+    "VTA": 90013,
+    "WESTCAT": 90159,
+}
+
 # Snapshot operators whose trips are already counted inside another operator's NTD total.
 SNAPSHOT_OPERATORS_IN_NTD_TOTAL = {"DUMBARTON": "AC TRANSIT"}
 
-# Clean operator names for tables and the PDF, keyed by the normalized operator name in the input files.
+# Clean operator names for tables and the Excel output, keyed by the normalized operator name in the input files.
 OPERATOR_DISPLAY_NAMES = {
     "AC TRANSIT": "AC Transit",
     "ACE": "ACE",
@@ -132,7 +204,7 @@ def write_rows(path: Path, rows: list[dict], columns: list[str]) -> None:
 
 ## Read and standardize the inputs
 
-The original CSV files are not modified. Enriched copies with matching fields and alternative names are written to `processed_data`.
+The original CSV files are not modified. Enriched copies with matching names and a `Three Mode` field (Bus, Rail, or Ferry) are written to `processed_data`.
 
 ```{python}
 #| label: standardize-inputs
@@ -149,8 +221,18 @@ def parse_count(value: str) -> int | None:
     return int(cleaned) if cleaned else None
 
 
-with NTD_PATH.open(encoding="utf-8-sig", newline="") as input_file:
-    ntd_raw = [{key.strip(): value for key, value in row.items()} for row in csv.DictReader(input_file)]
+def three_mode(mode_text: str) -> str:
+    """Group a mode name into the Bus, Rail, or Ferry levels of the NTD file's 3 Mode column."""
+    text = mode_text.lower()
+    if "ferry" in text:
+        return "Ferry"
+    if "rail" in text or "cable" in text or "streetcar" in text:
+        return "Rail"
+    if "bus" in text:
+        return "Bus"
+    raise ValueError(f"No Bus, Rail, or Ferry group for mode: {mode_text}")
+
+
 with SNAPSHOT_PATH.open(encoding="utf-8-sig", newline="") as input_file:
     snapshot_raw = list(csv.DictReader(input_file))
 with NON_NTD_PATH.open(encoding="utf-8-sig", newline="") as input_file:
@@ -160,17 +242,59 @@ with PLAN_TARGETS_PATH.open(encoding="utf-8-sig", newline="") as input_file:
         row["Operator Display Name"]: parse_count(row["Proposed Target"]) for row in csv.DictReader(input_file)
     }
 
-ntd = []
-for raw_row in ntd_raw:
-    row = raw_row.copy()
-    original_key = normalize_name(row["Common.Agency.Name"])
-    row["Operator Match Key"] = OPERATOR_ALIASES.get(original_key, original_key)
-    row["Alternative Name"] = row["Operator Match Key"] if original_key != row["Operator Match Key"] else ""
-    row["NTD Weekday UPT"] = parse_count(row[WEEKDAY_NTD])
-    row["NTD Weekend UPT"] = parse_count(row[WEEKEND_NTD])
-    ntd.append(row)
+upt = pd.read_excel(NTD_UPT_PATH, sheet_name="UPT")
+upt["NTD ID"] = pd.to_numeric(upt["NTD ID"], errors="coerce")
+upt[NTD_MONTH] = pd.to_numeric(upt[NTD_MONTH], errors="coerce")
+# Blank June 2026 cells sum to zero.
+monthly_upt_by_ntd_id = upt.groupby("NTD ID")[NTD_MONTH].sum().to_dict()
+monthly_upt_by_ntd_mode = upt.groupby(["NTD ID", "3 Mode"])[NTD_MONTH].sum().to_dict()
 
-ntd_name_by_key = {row["Operator Match Key"]: row["Common.Agency.Name"] for row in ntd}
+ratio_sheet = pd.read_excel(RATIO_PATH, sheet_name="MonthlyToTypicalWeekday")
+ratio_by_key = {}
+for _, ratio_row in ratio_sheet.iterrows():
+    ratio_key = normalize_name(ratio_row["Common.Agency.Name"])
+    ratio_by_key[OPERATOR_ALIASES.get(ratio_key, ratio_key)] = (
+        float(ratio_row["Monthly_To_Typical_Weekday"]),
+        float(ratio_row["Monthly_To_Typical_Weekend"]),
+    )
+
+ntd = []
+for operator_key, ntd_id in NTD_ID_BY_OPERATOR.items():
+    weekday_ratio, weekend_ratio = ratio_by_key[operator_key]
+    monthly_upt = round(float(monthly_upt_by_ntd_id.get(ntd_id, 0)))
+    ntd.append(
+        {
+            "Agency": OPERATOR_DISPLAY_NAMES[operator_key],
+            "Operator Match Key": operator_key,
+            "NTD ID": ntd_id,
+            "NTD Monthly UPT (June 2026)": monthly_upt,
+            "Monthly To Typical Weekday": weekday_ratio,
+            "Monthly To Typical Weekend": weekend_ratio,
+            "NTD Weekday UPT": round(monthly_upt * weekday_ratio),
+            "NTD Weekend UPT": round(monthly_upt * weekend_ratio),
+            "Source": "NTD June 2026 UPT",
+            "Year": "2026",
+            "Month": "June",
+        }
+    )
+
+ntd_name_by_key = {row["Operator Match Key"]: row["Agency"] for row in ntd}
+
+ntd_key_by_id = {ntd_id: operator_key for operator_key, ntd_id in NTD_ID_BY_OPERATOR.items()}
+ntd_mode_upt = {}
+for (ntd_id, mode), monthly_upt in monthly_upt_by_ntd_mode.items():
+    if ntd_id in ntd_key_by_id:
+        ntd_mode_upt[(ntd_key_by_id[ntd_id], mode)] = float(monthly_upt)
+
+dumbarton_table = pd.read_excel(DUMBARTON_SPLIT_PATH, sheet_name=0)
+dumbarton_table["Route"] = dumbarton_table["Route"].astype(str).str.strip()
+dumbarton_table["Weekday Ridership"] = pd.to_numeric(dumbarton_table["Weekday Ridership"], errors="coerce")
+ac_transit_route_rows = dumbarton_table[~dumbarton_table["Route"].isin(["Total", "nan"])]
+ac_transit_table_weekday = int(ac_transit_route_rows["Weekday Ridership"].sum())
+dumbarton_weekday_ridership = int(
+    ac_transit_route_rows.loc[ac_transit_route_rows["Route"].isin(["DB", "DB1"]), "Weekday Ridership"].sum()
+)
+DUMBARTON_WEEKDAY_SHARE = dumbarton_weekday_ridership / ac_transit_table_weekday
 
 non_ntd = []
 for raw_row in non_ntd_raw:
@@ -199,6 +323,7 @@ for raw_row in snapshot_raw:
     row["Operator Display Name"] = OPERATOR_DISPLAY_NAMES.get(snapshot_key, "")
     row["Operator Match Key"] = SNAPSHOT_OPERATORS_IN_NTD_TOTAL.get(snapshot_key, snapshot_key)
     row["Mode"] = row[SNAPSHOT_COMBINED].rsplit(",", maxsplit=1)[0].strip()
+    row["Three Mode"] = three_mode(row["Mode"])
     row["Snapshot Weekday UPT"] = parse_count(row["WEEKDAY weighted"])
     row["Snapshot Weekend UPT"] = parse_count(row["WEEKEND weighted"])
     row["Snapshot Weekday Samples"] = parse_count(row["WEEKDAY samples"])
@@ -209,7 +334,15 @@ for raw_row in snapshot_raw:
     )
     snapshot.append(row)
 
-ntd_columns = [*ntd_raw[0].keys(), "Alternative Name", "Operator Match Key", "NTD Weekday UPT", "NTD Weekend UPT"]
+# Sample counts from the snapshot, summed by canonical operator name and Bus/Rail/Ferry group (reference only).
+sample_totals = {}
+for row in snapshot:
+    totals = sample_totals.setdefault((normalize_name(row["Canonical Operator Filled"]), row["Three Mode"]), [None, None])
+    for index, source in enumerate(("Snapshot Weekday Samples", "Snapshot Weekend Samples")):
+        if row[source] is not None:
+            totals[index] = (totals[index] or 0) + row[source]
+
+ntd_columns = list(ntd[0].keys())
 snapshot_columns = [
     *snapshot_raw[0].keys(),
     "Canonical Operator Filled",
@@ -217,12 +350,13 @@ snapshot_columns = [
     "Alternative Name",
     "Operator Match Key",
     "Mode",
+    "Three Mode",
     "Snapshot Weekday UPT",
     "Snapshot Weekend UPT",
     "Snapshot Weekday Samples",
     "Snapshot Weekend Samples",
 ]
-write_rows(OUTPUT_DIR / "NTD_UPT_latest_enriched.csv", ntd, ntd_columns)
+write_rows(OUTPUT_DIR / "NTD_June2026_UPT_by_operator.csv", ntd, ntd_columns)
 write_rows(OUTPUT_DIR / "Snapshot_2023_by_operator_and_mode_enriched.csv", snapshot, snapshot_columns)
 write_rows(
     OUTPUT_DIR / "Ridership_of_operators_not_in_NTD_enriched.csv",
@@ -230,7 +364,64 @@ write_rows(
     list(non_ntd[0].keys()),
 )
 
-show_table(ntd, ["Common.Agency.Name", "Alternative Name", "Operator Match Key"])
+show_table(ntd, ["Agency", "NTD ID", "NTD Monthly UPT (June 2026)", "NTD Weekday UPT", "NTD Weekend UPT"])
+```
+
+## Rolling survey sample rates
+
+The rolling file gives, for each operator, the most recent survey's achieved weekday and weekend samples and the weighted ridership they represent. The sampling rate is calculated as achieved sample divided by weighted ridership, and is blank where either value is missing or the weighted ridership is zero. The Grand Total row is dropped. Source: `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates. The enriched copy is written to `processed_data` and used in Part 5.
+
+```{python}
+#| label: rolling-rates
+with ROLLING_PATH.open(encoding="utf-8-sig", newline="") as input_file:
+    rolling_raw = [
+        row
+        for row in csv.DictReader(input_file)
+        if row["Canonical Operator"].strip() and row["Canonical Operator"].strip().lower() != "grand total"
+    ]
+
+
+def sampling_rate(achieved: int | None, weighted: int | None) -> float | None:
+    """Achieved sample divided by weighted ridership, rounded to four decimals; None when not calculable."""
+    if not achieved or not weighted:
+        return None
+    return round(achieved / weighted, 4)
+
+
+rolling = []
+for raw_row in rolling_raw:
+    operator_name = raw_row["Canonical Operator"].strip()
+    weekday_achieved = parse_count(raw_row["WEEKDAY achieved sample"])
+    weekend_achieved = parse_count(raw_row["WEEKEND achieved sample"])
+    weekday_weighted = parse_count(raw_row["WEEKDAY weighted"])
+    weekend_weighted = parse_count(raw_row["WEEKEND weighted"])
+    rolling.append(
+        {
+            "Canonical Operator": operator_name,
+            "Operator Display Name": OPERATOR_DISPLAY_NAMES.get(normalize_name(operator_name), ""),
+            "Survey Year": int(raw_row["Survey Year"]),
+            "WEEKDAY achieved sample": weekday_achieved,
+            "WEEKEND achieved sample": weekend_achieved,
+            "WEEKDAY weighted": weekday_weighted,
+            "WEEKEND weighted": weekend_weighted,
+            "WEEKDAY sampling rate": sampling_rate(weekday_achieved, weekday_weighted),
+            "WEEKEND sampling rate": sampling_rate(weekend_achieved, weekend_weighted),
+        }
+    )
+
+write_rows(OUTPUT_DIR / "Rolling_survey_achieved_samples_enriched.csv", rolling, list(rolling[0].keys()))
+
+show_table(
+    [
+        {
+            **row,
+            "WEEKDAY sampling rate": "" if row["WEEKDAY sampling rate"] is None else f"{row['WEEKDAY sampling rate']:.2%}",
+            "WEEKEND sampling rate": "" if row["WEEKEND sampling rate"] is None else f"{row['WEEKEND sampling rate']:.2%}",
+        }
+        for row in rolling
+    ],
+    list(rolling[0].keys()),
+)
 ```
 
 ## Match coverage
@@ -271,16 +462,23 @@ assert not unknown_plan_operators, f"Sampling plan operators without a display n
 
 ## Allocate NTD totals by mode
 
-AC Transit's NTD total includes Dumbarton, so it is split into three groups: Dumbarton express bus, AC Transit express bus, and AC Transit local bus. Blank snapshot values (Dumbarton weekend) count as zero.
+AC Transit's NTD total includes Dumbarton Express. Its weekday UPT is split out using Table 8 of the AC Transit OD Report (routes DB and DB1, as a share of AC Transit's weekday ridership in that table). Dumbarton operates on weekdays only, so its weekend UPT is zero and AC Transit keeps the full weekend total. Dumbarton is shown as its own row with `Operator` set to AC Transit.
 
-For a multi-mode operator, weekday and weekend shares are calculated independently from the corresponding snapshot values. For a single-mode operator, the full total is assigned to that mode. Largest-remainder rounding keeps allocated counts as integers while preserving every operator total exactly.
+For a multi-mode operator, weekday and weekend shares are both calculated from the June 2026 UPT for each Bus, Rail, and Ferry group (the `3 Mode` column). For a single-mode operator, the full total is assigned to that mode. Largest-remainder rounding keeps allocated counts as integers while preserving every operator total exactly.
 
-Operators in `Ridership_of_operators_not_in_NTD.csv` are allocated the same way and flagged with `Data Source = Not in NTD`. Their mode comes from the snapshot when the operator appears there; otherwise it comes from the `Mode` column of `Ridership_of_operators_not_in_NTD.csv`.
+Snapshot sample counts for each operator and mode are carried along for reference only; they do not set the mode split.
+
+Blank June 2026 cells in the UPT tab count as zero. A mode group with zero June 2026 UPT gets no row, so some mode groups that exist in the workbook do not appear in the output.
+
+Operators in `Ridership_of_operators_not_in_NTD.csv` are allocated the same way and flagged with `Data Source = Not in NTD`. Their mode comes from the `Mode` column of `Ridership_of_operators_not_in_NTD.csv`, grouped to Bus, Rail, or Ferry. Each one has a single mode, so its full total is assigned to that mode.
 
 ```{python}
 #| label: allocate-by-mode
-def allocation_shares(reference_values: list[int | None]) -> tuple[list[float], str]:
-    """Return mode shares and a short description of the allocation method."""
+MODE_ORDER = ["Bus", "Rail", "Ferry"]
+
+
+def allocation_shares(reference_values: list[float | None]) -> tuple[list[float], str]:
+    """Return mode shares from June 2026 UPT and a short description of the method."""
     count = len(reference_values)
     if count == 1:
         return [1.0], "single mode"
@@ -288,8 +486,8 @@ def allocation_shares(reference_values: list[int | None]) -> tuple[list[float], 
     values = [value or 0 for value in reference_values]
     total = sum(values)
     if total > 0:
-        return [value / total for value in values], "snapshot share"
-    return [1 / count] * count, "equal share (snapshot values missing)"
+        return [value / total for value in values], "June 2026 UPT share"
+    return [1 / count] * count, "equal share (June 2026 UPT missing)"
 
 
 def allocate_integer_total(total: int, shares: list[float]) -> list[int]:
@@ -309,68 +507,102 @@ allocation = []
 
 def allocate_operator(operator_modes: list[dict], weekday_total: int, weekend_total: int, identity: dict) -> None:
     """Append one allocation row per mode, carrying the identity fields first."""
-    weekday_shares, weekday_method = allocation_shares(
-        [row["Snapshot Weekday UPT"] for row in operator_modes]
-    )
-    weekend_shares, weekend_method = allocation_shares(
-        [row["Snapshot Weekend UPT"] for row in operator_modes]
-    )
-    weekday_allocations = allocate_integer_total(weekday_total, weekday_shares)
-    weekend_allocations = allocate_integer_total(weekend_total, weekend_shares)
+    shares, method = allocation_shares([row["UPT Basis"] for row in operator_modes])
+    weekday_allocations = allocate_integer_total(weekday_total, shares)
+    weekend_allocations = allocate_integer_total(weekend_total, shares)
 
     for index, mode_row in enumerate(operator_modes):
         allocation.append(
             {
                 **identity,
                 "Operator Display Name": mode_row["Operator Display Name"],
-                "Snapshot Canonical Operator": mode_row["Canonical Operator Filled"],
+                "Snapshot Canonical Operator": mode_row["Snapshot Canonical Operator"],
                 "Alternative Name": mode_row["Alternative Name"],
                 "Mode": mode_row["Mode"],
-                "Snapshot Weekday UPT": mode_row["Snapshot Weekday UPT"],
-                "Snapshot Weekend UPT": mode_row["Snapshot Weekend UPT"],
                 "Snapshot Weekday Samples": mode_row["Snapshot Weekday Samples"],
                 "Snapshot Weekend Samples": mode_row["Snapshot Weekend Samples"],
-                "Snapshot Proposed Target": proposed_target_by_display_name.get(mode_row["Operator Display Name"]),
-                "Weekday Allocation Share": weekday_shares[index],
-                "Weekend Allocation Share": weekend_shares[index],
+                "2023 Proposed Target": proposed_target_by_display_name.get(mode_row["Operator Display Name"]),
+                "Weekday Allocation Share": shares[index],
+                "Weekend Allocation Share": shares[index],
                 "Estimated Weekday UPT": weekday_allocations[index],
                 "Estimated Weekend UPT": weekend_allocations[index],
-                "Weekday Allocation Method": weekday_method,
-                "Weekend Allocation Method": weekend_method,
+                "Weekday Allocation Method": method,
+                "Weekend Allocation Method": method,
             }
         )
 
 
+def sample_counts(operator_key: str, mode: str) -> tuple[int | None, int | None]:
+    """Snapshot sample counts for one operator and mode group, or None when the snapshot has no rows."""
+    weekday, weekend = sample_totals.get((operator_key, mode), (None, None))
+    return weekday, weekend
+
+
 for ntd_row in ntd:
-    operator_modes = [
-        row for row in snapshot if row["Operator Match Key"] == ntd_row["Operator Match Key"]
-    ]
+    operator_key = ntd_row["Operator Match Key"]
+    operator_modes = []
+    for mode in MODE_ORDER:
+        if ntd_mode_upt.get((operator_key, mode), 0) <= 0:
+            continue
+        weekday_samples, weekend_samples = sample_counts(operator_key, mode)
+        operator_modes.append(
+            {
+                "Operator Display Name": ntd_row["Agency"],
+                "Snapshot Canonical Operator": operator_key,
+                "Alternative Name": ntd_row["Agency"],
+                "Mode": mode,
+                "UPT Basis": ntd_mode_upt[(operator_key, mode)],
+                "Snapshot Weekday Samples": weekday_samples,
+                "Snapshot Weekend Samples": weekend_samples,
+            }
+        )
     identity = {
-        "Operator": ntd_row["Common.Agency.Name"],
+        "Operator": ntd_row["Agency"],
         "Data Source": ntd_row["Source"].strip(),
         "Year": ntd_row["Year"].strip(),
         "Month": ntd_row["Month"].strip(),
         "Source Note": "",
     }
-    allocate_operator(operator_modes, ntd_row["NTD Weekday UPT"], ntd_row["NTD Weekend UPT"], identity)
+    weekday_total = ntd_row["NTD Weekday UPT"]
+    if operator_key == "AC TRANSIT":
+        dumbarton_weekday = round(weekday_total * DUMBARTON_WEEKDAY_SHARE)
+        weekday_total -= dumbarton_weekday
+        dumbarton_samples = sample_counts("DUMBARTON", "Bus")
+        dumbarton_identity = {
+            **identity,
+            "Source Note": "Weekday UPT split from AC Transit using Table 8 of the AC Transit OD Report (DB and DB1); weekday service only",
+        }
+        allocate_operator(
+            [
+                {
+                    "Operator Display Name": OPERATOR_DISPLAY_NAMES["DUMBARTON"],
+                    "Snapshot Canonical Operator": "DUMBARTON",
+                    "Alternative Name": ntd_row["Agency"],
+                    "Mode": "Bus",
+                    "UPT Basis": 1.0,
+                    "Snapshot Weekday Samples": dumbarton_samples[0],
+                    "Snapshot Weekend Samples": dumbarton_samples[1],
+                }
+            ],
+            dumbarton_weekday,
+            0,
+            dumbarton_identity,
+        )
+    allocate_operator(operator_modes, weekday_total, ntd_row["NTD Weekend UPT"], identity)
 
-unknown_mode_row = {
-    "Canonical Operator Filled": "",
-    "Alternative Name": "",
-    "Mode": "",
-    "Snapshot Weekday UPT": None,
-    "Snapshot Weekend UPT": None,
-    "Snapshot Weekday Samples": None,
-    "Snapshot Weekend Samples": None,
-}
 for non_ntd_row in non_ntd:
+    operator_key = non_ntd_row["Operator Match Key"]
+    mode = three_mode(non_ntd_row["Mode"])
+    weekday_samples, weekend_samples = sample_counts(operator_key, mode)
     operator_modes = [
-        row for row in snapshot if row["Operator Match Key"] == non_ntd_row["Operator Match Key"]
-    ] or [
         {
-            **unknown_mode_row,
             "Operator Display Name": non_ntd_row["Operator Display Name"],
-            "Mode": non_ntd_row["Mode"],
+            "Snapshot Canonical Operator": operator_key,
+            "Alternative Name": "",
+            "Mode": mode,
+            "UPT Basis": 1.0,
+            "Snapshot Weekday Samples": weekday_samples,
+            "Snapshot Weekend Samples": weekend_samples,
         }
     ]
     identity = {
@@ -384,6 +616,14 @@ for non_ntd_row in non_ntd:
         operator_modes, non_ntd_row["Non-NTD Weekday UPT"], non_ntd_row["Non-NTD Weekend UPT"], identity
     )
 
+output_modes = {(row["Snapshot Canonical Operator"], row["Mode"]) for row in allocation}
+unplaced_samples = sorted(
+    key
+    for key, totals in sample_totals.items()
+    if any(total is not None for total in totals) and key not in output_modes and key[0] in ntd_key_by_id.values()
+)
+assert not unplaced_samples, f"Snapshot samples with no matching NTD mode group: {unplaced_samples}"
+
 allocation_columns = list(allocation[0].keys())
 write_rows(OUTPUT_DIR / "NTD_UPT_by_operator_and_mode.csv", allocation, allocation_columns)
 
@@ -394,27 +634,25 @@ main_columns = [
     "Snapshot Canonical Operator",
     "Alternative Name",
     "Mode",
-    "Snapshot Weekday UPT",
-    "Snapshot Weekend UPT",
     "Snapshot Weekday Samples",
     "Snapshot Weekend Samples",
-    "Snapshot Proposed Target",
+    "2023 Proposed Target",
     "Estimated Weekday UPT",
     "Estimated Weekend UPT",
     "Year",
     "Month",
     "Source Note",
 ]
-write_rows(OUTPUT_DIR / "NTD_UPT_latest_by_operator_and_mode.csv", allocation, main_columns)
+write_rows(OUTPUT_DIR / "NTD_UPT_June2026_by_operator_and_mode.csv", allocation, main_columns)
 ```
 
 ## Main output of data prep: NTD UPT by operator and mode
 
-Contents of `NTD_UPT_latest_by_operator_and_mode.csv`, read back from the file.
+Contents of `NTD_UPT_June2026_by_operator_and_mode.csv`, read back from the file.
 
 ```{python}
 #| label: main-output
-with (OUTPUT_DIR / "NTD_UPT_latest_by_operator_and_mode.csv").open(encoding="utf-8", newline="") as main_file:
+with (OUTPUT_DIR / "NTD_UPT_June2026_by_operator_and_mode.csv").open(encoding="utf-8", newline="") as main_file:
     main_rows = list(csv.DictReader(main_file))
 
 total_row = {
@@ -424,7 +662,7 @@ total_row = {
 }
 show_table([*main_rows, total_row], main_columns)
 
-# Dumbarton is its own operator even though its trips sit inside AC Transit's NTD total.
+# Dumbarton's weekday UPT is split from AC Transit's NTD total, so it appears as its own row.
 operator_count = len({(row["Operator"], row["Snapshot Canonical Operator"]) for row in main_rows})
 reporting_entity_count = len({row["Operator"] for row in main_rows})
 rows_missing_weekday = [row["Operator"] for row in main_rows if not row["Estimated Weekday UPT"].strip()]
@@ -438,8 +676,8 @@ operators_without_weekday = sorted(
 
 show_table(
     [
-        {"Check": "Operators (Dumbarton counted separately)", "Result": operator_count},
-        {"Check": "Reporting entities (Dumbarton inside AC Transit)", "Result": reporting_entity_count},
+        {"Check": "Operators", "Result": operator_count},
+        {"Check": "Reporting entities", "Result": reporting_entity_count},
         {"Check": "Rows with a blank weekday value", "Result": len(rows_missing_weekday)},
         {"Check": "Operators with zero total weekday ridership", "Result": len(operators_without_weekday)},
     ],
@@ -452,7 +690,7 @@ assert not rows_missing_weekday and not operators_without_weekday
 
 ## Allocation detail
 
-Snapshot shares and allocation methods behind the main output.
+UPT shares and allocation methods behind the main output.
 
 ```{python}
 #| label: allocation-detail
@@ -465,7 +703,7 @@ show_table(allocation, allocation_columns)
 #| label: validate-allocation
 validation = []
 expected_totals = [
-    (row["Common.Agency.Name"], row["Source"].strip(), row["NTD Weekday UPT"], row["NTD Weekend UPT"])
+    (row["Agency"], row["Source"].strip(), row["NTD Weekday UPT"], row["NTD Weekend UPT"])
     for row in ntd
 ] + [
     (row["Operator"], "Not in NTD", row["Non-NTD Weekday UPT"], row["Non-NTD Weekend UPT"])
@@ -494,13 +732,13 @@ assert all(row["Weekday Difference"] == 0 and row["Weekend Difference"] == 0 for
 show_table(validation, list(validation[0].keys()))
 ```
 
-The main output is `processed_data/NTD_UPT_latest_by_operator_and_mode.csv`, which is the input to Step 2. The detailed version with snapshot shares and methods is `processed_data/NTD_UPT_by_operator_and_mode.csv`.
+The main output is `processed_data/NTD_UPT_June2026_by_operator_and_mode.csv`, which is the input to Part 2. The detailed version with UPT shares and methods is `processed_data/NTD_UPT_by_operator_and_mode.csv`.
 
-# Step 2: Sample Size Calculation for the Standard 3% and 5% Margins of Error
+# Part 2: Sample Size Calculation for the Standard 3% and 5% Margins of Error
 
 ## Purpose
 
-This step reads the Step 1 main output, `processed_data/NTD_UPT_latest_by_operator_and_mode.csv`, and calculates the sample size needed for each operator and mode at a margin of error of plus or minus 3% and plus or minus 5%. Weekday and weekend are calculated separately.
+This part reads the Part 1 main output, `processed_data/NTD_UPT_June2026_by_operator_and_mode.csv`, and calculates the sample size needed for each operator and mode at a margin of error of plus or minus 3% and plus or minus 5%. Weekday and weekend are calculated separately.
 
 ## Method
 
@@ -512,17 +750,17 @@ and the finite population correction for a population of $N$ unlinked passenger 
 
 $$n = \frac{n_0}{1 + \frac{n_0 - 1}{N}}$$
 
-rounded up to a whole number and capped at $N$. Assumptions, with the starting values set in the "Settings for Steps 2 to 4" section below:
+rounded up to a whole number and capped at $N$. Assumptions, with the starting values set in the "Settings for Parts 2 to 4" section below:
 
 - 95% confidence level ($z$ = 1.96).
 - $p$ = 0.5, the most conservative proportion.
-- The population $N$ is the estimated average weekday (or weekend) UPT for the operator and mode from Step 1.
+- The population $N$ is the estimated average weekday (or weekend) UPT for the operator and mode from Part 1.
 - An operator and mode with no ridership for a day type needs no sample (0).
 - The sampling rate (sample size divided by ridership $N$) is capped at `MAX_SAMPLING_RATE`, set to 20% to start. Where the sample size after the finite population adjustment is over the cap, the final sample size is $\lfloor \text{cap} \times N \rfloor$, rounded down so the rate never exceeds the cap.
 
-## Settings for Steps 2 to 4
+## Settings for Parts 2 to 4
 
-These three settings apply to Steps 2, 3, and 4. Edit the numbers in the next cell and render again.
+These three settings apply to Parts 2, 3, and 4. Edit the numbers in the next cell and render again.
 
 - `CONFIDENCE_LEVEL`: a number between 0 and 1, such as 0.90 or 0.95. A higher level needs a larger sample.
 - `PROPORTION`: the expected proportion, between 0 and 1. Keep 0.5 unless you have a reason to expect otherwise, because 0.5 gives the largest sample.
@@ -531,7 +769,7 @@ These three settings apply to Steps 2, 3, and 4. Edit the numbers in the next ce
 ```{python}
 #| label: step2-settings
 #| code-fold: false
-# Edit these three settings; they apply to Steps 2, 3, and 4.
+# Edit these three settings; they apply to Parts 2, 3, and 4.
 CONFIDENCE_LEVEL = 0.95
 PROPORTION = 0.5
 MAX_SAMPLING_RATE = 0.20
@@ -582,7 +820,7 @@ $n_0$ depends only on the margin of error, so it is the same for every operator 
 
 $$n_0 = \frac{z^2 \, p(1-p)}{e^2}$$
 
-With $z$ = 1.959964 (shown as 1.96) and $p$ = 0.5:
+With $z$ = 1.959964 (1.96 in the settings above) and $p$ = 0.5:
 
 - Margin of error $e$ = 0.03: $n_0 = \dfrac{1.959964^2 \times 0.25}{0.03^2} \approx 1067.07$, rounded up to 1,068.
 - Margin of error $e$ = 0.05: $n_0 = \dfrac{1.959964^2 \times 0.25}{0.05^2} \approx 384.15$, rounded up to 385.
@@ -602,20 +840,20 @@ n0_rows = [
 show_table(n0_rows, ["Margin of error", "n0 (unrounded)", "n0 (rounded up)"])
 ```
 
-## Input from Step 1
+## Input from Part 1
 
 ```{python}
 #| label: read-step1
-STEP1_OUTPUT = OUTPUT_DIR / "NTD_UPT_latest_by_operator_and_mode.csv"
+STEP1_OUTPUT = OUTPUT_DIR / "NTD_UPT_June2026_by_operator_and_mode.csv"
 with STEP1_OUTPUT.open(encoding="utf-8", newline="") as input_file:
     step1_rows = list(csv.DictReader(input_file))
 
-print(f"{len(step1_rows)} operator and mode rows read from the Step 1 main output")
+print(f"{len(step1_rows)} operator and mode rows read from the Part 1 main output")
 ```
 
 ## Sample size requirement by operator and mode
 
-Sample sizes are for the latest year's data as carried in Step 1. This section calculates $n_0$ and the sample size $n$ after the finite population adjustment, before any sampling rate cap. $n_0$ is stored to two decimals; $n$ is calculated from the unrounded $n_0$.
+Sample sizes are based on the June 2026 ridership carried in Part 1. This section calculates $n_0$ and the sample size $n$ after the finite population adjustment, before any sampling rate cap. $n_0$ is stored to two decimals; $n$ is calculated from the unrounded $n_0$.
 
 ```{python}
 #| label: sample-size
@@ -640,11 +878,11 @@ for row in step1_rows:
 
 ## Sampling rate check
 
-The sampling rate is the sample size divided by ridership ($N$). Each sample size after the finite population adjustment is checked against `MAX_SAMPLING_RATE`; change it in the Step 2 setup cell to try a different cap.
+The sampling rate is the sample size divided by ridership ($N$). Each sample size after the finite population adjustment is checked against `MAX_SAMPLING_RATE`; change it in the Part 2 setup cell to try a different cap.
 
 - **Check:** the sampling rate is $n / N$, using the sample size $n$ after the finite population adjustment. A row is flagged as over the cap when that rate is greater than `MAX_SAMPLING_RATE`.
 - **Cap rule:** a flagged row's final sample size is $\lfloor \text{cap} \times N \rfloor$. It is rounded down on purpose, because rounding up could push the rate above the cap. Rows at or under the cap keep their sample size.
-- **Outputs:** the first table below summarizes how many rows are over the cap; the tables after it list every operator and mode from the Step 1 main output, with an over-cap flag. The final tables in the next section mark capped sizes with "(capped)".
+- **Outputs:** the first table below summarizes how many rows are over the cap; the tables after it list every operator and mode from the Part 1 main output, with an over-cap flag. The final tables in the next section mark capped sizes with "(capped)".
 - **Saved CSV:** `results/sample_size_by_operator_and_mode.csv` has the sampling rate, over-cap flag, and final sample size for each margin of error, next to `n after adjustment`.
 - **Validation:** the validation section at the end checks that no final sampling rate exceeds the cap.
 
@@ -691,7 +929,7 @@ show_table(rate_check, list(rate_check[0].keys()))
 
 ### Sampling rate check by operator and mode
 
-One table for each day type and margin of error. Each table has the same rows, in the same order, as the Step 1 main output: operator, snapshot canonical operator, and mode, so Dumbarton (inside AC Transit's NTD total) is a separate row from AC Transit's own express bus. Rows over the cap are flagged "Yes". The cap on ridership (`MAX_SAMPLING_RATE` times ridership, to one decimal) is shown next to the sample size after adjustment; the final sample size is that cap rounded down for flagged rows, and the adjusted sample size otherwise.
+One table for each day type and margin of error. Each table has the same rows, in the same order, as the Part 1 main output: operator, snapshot canonical operator, and mode, so Dumbarton (split from AC Transit's NTD total) is a separate row from AC Transit Bus. Rows over the cap are flagged "Yes". The cap on ridership (`MAX_SAMPLING_RATE` times ridership, to one decimal) is shown next to the sample size after adjustment; the final sample size is that cap rounded down for flagged rows, and the adjusted sample size otherwise.
 
 ```{python}
 #| label: sampling-rate-tables
@@ -790,7 +1028,7 @@ show_sample_size_table("Weekend", "3%")
 show_sample_size_table("Weekend", "5%")
 ```
 
-Both tables are saved together, with data source, year, month, sampling rate, and cap flag columns, as `results/sample_size_by_operator_and_mode.csv`.
+All four tables are saved in one file, `results/sample_size_by_operator_and_mode.csv`, with data source, year, month, sampling rate, and cap flag columns.
 
 ## Sample size validation
 
@@ -824,18 +1062,18 @@ show_table(
 )
 ```
 
-# Step 3: Sample Size Calculation for User-Specified Margins of Error
+# Part 3: Sample Size Calculation for User-Specified Margins of Error
 
 ## Purpose
 
-This step calculates sample sizes for margins of error chosen by the user, for each contract option and day type. The lower margin of error goes with the 4-year option and the higher one with the 2-year option. The starting values are:
+This part calculates sample sizes for margins of error chosen by the user, for each contract option and day type. The lower margin of error goes with the 4-year option and the higher one with the 2-year option. The starting values are:
 
 | Option | Weekday margin of error | Weekend margin of error |
 | --- | --- | --- |
 | 4-year option (lower margin of error) | 2% | 6% |
 | 2-year option (higher margin of error) | 4% | 8% |
 
-Step 3 uses the same method as Step 2: the same Step 1 main output, confidence level, proportion, finite population adjustment, and `MAX_SAMPLING_RATE` cap.
+Part 3 uses the same method as Part 2: the same Part 1 main output, confidence level, proportion, finite population adjustment, and `MAX_SAMPLING_RATE` cap.
 
 ## Margins of error for the 4-year and 2-year options
 
@@ -844,7 +1082,7 @@ To change the margins of error, edit the four numbers in `USER_MARGINS_OF_ERROR`
 - Enter each as a decimal: 0.02 means 2%.
 - Keep the option names (`"4-year option"`, `"2-year option"`) and the day types (`"Weekday"`, `"Weekend"`) exactly as they are.
 - The 4-year option must have the lower margin of error for each day type. If it does not, the render stops with a message.
-- A lower margin of error needs a larger sample. If the totals are too large, raise the margin of error, or use Step 4 to solve for margins of error from sample size limits.
+- A lower margin of error needs a larger sample. If the totals are too large, raise the margin of error, or use Part 4 to solve for margins of error from sample size limits.
 
 ```{python}
 #| label: step3-settings
@@ -942,7 +1180,7 @@ show_table(
 
 ## Sample size by operator and mode
 
-One table for each option and day type. Each table has the same rows, in the same order, as the Step 1 main output. It shows ridership (N), the cap on ridership, $n_0$, the sample size after the finite population adjustment, its sampling rate, whether it is over the cap, and the final sample size, with a total row.
+One table for each option and day type. Each table has the same rows, in the same order, as the Part 1 main output. It shows ridership (N), the cap on ridership, $n_0$, the sample size after the finite population adjustment, its sampling rate, whether it is over the cap, and the final sample size, with a total row.
 
 ```{python}
 #| label: step3-tables
@@ -997,7 +1235,7 @@ show_user_moe_tables("4-year option")
 show_user_moe_tables("2-year option")
 ```
 
-## Step 3 validation
+## Part 3 validation
 
 ```{python}
 #| label: step3-validate
@@ -1025,18 +1263,18 @@ show_table(
 )
 ```
 
-# Step 4: Margins of Error Solved from Sample Size Limits
+# Part 4: Margins of Error Solved from Sample Size Limits
 
 ## Purpose
 
-This step solves for the margins of error that keep the total sample within the limits for each option. The limits are set in the "Sample size limits" section below.
+This part solves for the margins of error that keep the total sample within the limits for each option. The limits are set in the "Sample size limits" section below.
 
 "Samples" are the final sample sizes, after the finite population adjustment and the `MAX_SAMPLING_RATE` cap, added up across all operators and modes.
 
-Two limits do not give a single answer for two margins of error, so this step makes these assumptions:
+The limits for each option do not fix a single pair of margins of error, so this part makes these assumptions:
 
 1. **Weekday:** the weekday margin of error is the smallest one whose total weekday samples are within the weekday limit.
-2. **Weekend:** the weekend budget is the weekday + weekend limit minus the weekday samples from step 1. The weekend margin of error is the smallest one whose total weekend samples are within that budget.
+2. **Weekend:** the weekend budget is the weekday + weekend limit minus the total weekday samples at the solved weekday margin of error. The weekend margin of error is the smallest one whose total weekend samples are within that budget.
 3. **Grid:** margins of error are solved on a 0.01 percentage point grid (`MOE_STEP`). Total samples never increase as the margin of error increases, so the smallest margin of error that fits is found by binary search.
 
 This gives weekday precision priority over weekend precision. A different split between weekday and weekend would give different margins of error.
@@ -1049,7 +1287,7 @@ To change the limits, edit the four numbers in the next cell and render again. T
 - Each limit is a total across all operators and modes.
 - For each option, the weekday limit must be below the weekday + weekend limit. If it is not, the render stops with a message.
 - The weekday + weekend limit leaves the weekend budget: it is that limit minus the weekday samples. If the limits are too small for any margin of error up to `MAX_MOE`, the render stops with a message.
-- The solved margins of error are in the "Solved margins of error" table, next to the Step 3 margins of error for comparison.
+- The solved margins of error are in the "Solved margins of error" table, next to the Part 3 margins of error for comparison.
 
 ```{python}
 #| label: step4-limits
@@ -1156,7 +1394,7 @@ for option, limits in CONSTRAINTS.items():
                 "Day type": day_label,
                 "Sample limit": limit,
                 "Solved margin of error": f"+/-{margin:.2%}" if margin is not None else "",
-                "Step 3 margin of error": f"+/-{step3_margin:.2%}" if step3_margin is not None else "",
+                "Part 3 margin of error": f"+/-{step3_margin:.2%}" if step3_margin is not None else "",
                 "Total final sample size": total,
                 "Headroom": limit - total,
             }
@@ -1166,7 +1404,7 @@ show_table(summary_rows, list(summary_rows[0].keys()))
 
 ## Sample size by operator and mode
 
-One table for each option and day type, using the solved margins of error. Each table has the same rows, in the same order, as the Step 1 main output, with a total row. The results are saved to `results/sample_size_constrained_moe.csv`.
+One table for each option and day type, using the solved margins of error. Each table has the same rows, in the same order, as the Part 1 main output, with a total row. The results are saved to `results/sample_size_constrained_moe.csv`.
 
 ```{python}
 #| label: step4-results
@@ -1243,7 +1481,7 @@ show_constrained_tables("4-year option")
 show_constrained_tables("2-year option")
 ```
 
-## Step 4 validation
+## Part 4 validation
 
 ```{python}
 #| label: step4-validate
@@ -1271,11 +1509,11 @@ show_table(
 )
 ```
 
-# Step 5: Draft Sample Sizes by Operator and Mode
+# Part 5: Draft Sample Sizes by Operator and Mode
 
 ## Approach
 
-This text uses the settings in effect for this run. A plainer-language version of it is saved to `results/draft_sample_size_approach.txt` and used as the introduction of the PDF.
+This text uses the settings in effect for this run. A plainer-language version of it is saved to `results/draft_sample_size_approach.txt` and used as the introduction of the Excel output.
 
 ```{python}
 #| label: step5-approach
@@ -1298,7 +1536,7 @@ approach_lines = [
     f"Sample sizes use the standard formula for a proportion with a finite population correction, at {CONFIDENCE_LEVEL:.0%} confidence and a proportion of {PROPORTION}.",
 ]
 approach_text = "\n".join(approach_lines)
-pdf_intro_lines = [
+intro_lines = [
     "## How we determine the draft sample targets",
     "",
     "We started with a constraint on how many survey responses we can collect given the budget available, "
@@ -1328,18 +1566,19 @@ pdf_intro_lines = [
     "Where this cap applies, the table marks the sample size with a \u2020. "
     "For those rows, the margin of error is larger than the one shown above.",
 ]
-(RESULTS_DIR / "draft_sample_size_approach.txt").write_text("\n".join(pdf_intro_lines), encoding="utf-8")
+(RESULTS_DIR / "draft_sample_size_approach.txt").write_text("\n".join(intro_lines), encoding="utf-8")
 display(Markdown(approach_text))
 ```
 
 ## Draft table
 
-The draft sample size for each operator and mode, from the Step 4 results: weekday and weekend for the 4-year option, and weekday and weekend for the 2-year option. The column headings show the margin of error solved in Step 4 for each option and day type. A sample size marked † was capped at the maximum sampling rate, so the margin of error achieved for that operator and mode is higher than the one in the column heading; these cases are listed with their achieved margin of error below the table. Rows are the same, in the same order, as the Step 1 main output, and the total row adds up all operators and modes. The table is saved to `results/draft_sample_size_by_operator_and_mode.csv`. A PDF with only this table and the approach above is made by rendering `Step5_Draft_Table_PDF.qmd` after this document; it is saved as `_output/Draft_Sample_Sizes_by_Operator_and_Mode.pdf`. The PDF marks capped sample sizes with † but does not include the table of achieved margins of error that follows the draft table here.
+The draft sample size for each operator and mode, from the Part 4 results: weekday and weekend for the 4-year option, and weekday and weekend for the 2-year option. The column headings show the margin of error solved in Part 4 for each option and day type. A sample size marked † was capped at the maximum sampling rate, so the margin of error achieved for that operator and mode is higher than the one in the column heading; these cases are listed with their achieved margin of error below the table. Rows are the same, in the same order, as the Part 1 main output, and the total row adds up all operators and modes. The table is saved to `results/draft_sample_size_by_operator_and_mode.csv`. Every render also writes this table, with the introduction and the Part 6 cost tables, to `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx` (see the Excel output section at the end).
 
+The table has three groups of columns besides the operator and mode, in this order: the 4-year option, the 2-year option, the 2023 Snapshot, and the current rolling survey. The 4-year and 2-year option groups show ridership, target samples (the sample sizes above), and target sampling rate. The 2023 Snapshot group shows the 2023 proposed target, weighted ridership, the target and target sampling rate (not available, because the 2023 proposed target is a single total per operator with no weekday or weekend split), achieved samples, and achieved sampling rate. The current rolling survey group shows weighted ridership, achieved samples, and achieved sampling rate from `Rolling_survey_achieved_samples.csv`; rolling targets are not included. Values that are not available are marked "Missing". The 2023 proposed target and the rolling survey values are per operator, so they appear on the operator's first row and are merged across its rows in the Excel output. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
 ```{python}
 #| label: step5-draft-table
 draft_columns = {
-    (option, day): f"{option.split(' ')[0]} {day.lower()} (+/-{solved[option][day]:.2%})"
+    (option, day): f"{option.split(' ')[0]} target {day.lower()} (+/-{solved[option][day]:.2%})"
     for option in CONSTRAINTS
     for day in DAY_TYPES
 }
@@ -1377,11 +1616,9 @@ for result, source_row in zip(constrained_results, step1_rows):
     detail = {
         "Operator": result["Operator"],
         "Operator Display Name": source_row["Operator Display Name"],
-        "Snapshot Weekday UPT": source_row["Snapshot Weekday UPT"],
-        "Snapshot Weekend UPT": source_row["Snapshot Weekend UPT"],
-        "Snapshot Weekday Samples": source_row["Snapshot Weekday Samples"],
-        "Snapshot Weekend Samples": source_row["Snapshot Weekend Samples"],
-        "Snapshot Proposed Target": source_row["Snapshot Proposed Target"],
+        "Snapshot Weekday Samples": parse_count(source_row["Snapshot Weekday Samples"]),
+        "Snapshot Weekend Samples": parse_count(source_row["Snapshot Weekend Samples"]),
+        "2023 Proposed Target": parse_count(source_row["2023 Proposed Target"]),
         "Snapshot Canonical Operator": result["Snapshot Canonical Operator"],
         "Mode": result["Mode"],
         "Data Source": result["Data Source"],
@@ -1401,24 +1638,225 @@ for result, source_row in zip(constrained_results, step1_rows):
             detail[f"{option} {day} Achieved Margin of Error"] = "" if achieved is None else round(achieved, 4)
     draft_detail_rows.append(detail)
 
+def rate_or_blank(numerator: int | None, denominator: int | None) -> float | None:
+    """Sample divided by ridership, rounded to four decimals; blank when either value is missing or zero."""
+    if numerator is None or not denominator:
+        return None
+    return round(numerator / denominator, 4)
+
+
+snapshot_ridership = {}
+for snapshot_row in snapshot:
+    totals = snapshot_ridership.setdefault(
+        (normalize_name(snapshot_row["Canonical Operator Filled"]), snapshot_row["Three Mode"]), [None, None]
+    )
+    for index, source in enumerate(("Snapshot Weekday UPT", "Snapshot Weekend UPT")):
+        if snapshot_row[source] is not None:
+            totals[index] = (totals[index] or 0) + snapshot_row[source]
+
+rolling_by_key = {normalize_name(rolling_row["Canonical Operator"]): rolling_row for rolling_row in rolling}
+operators_with_rows = set()
+for detail in draft_detail_rows:
+    operator_key = normalize_name(detail["Snapshot Canonical Operator"])
+    is_first_row = detail["Operator Display Name"] not in operators_with_rows
+    operators_with_rows.add(detail["Operator Display Name"])
+    if not is_first_row:
+        detail["2023 Proposed Target"] = None
+
+    snapshot_weekday_ridership, snapshot_weekend_ridership = snapshot_ridership.get(
+        (operator_key, detail["Mode"]), (None, None)
+    )
+    detail["2023 Snapshot Weekday Ridership"] = snapshot_weekday_ridership
+    detail["2023 Snapshot Weekend Ridership"] = snapshot_weekend_ridership
+    detail["2023 Snapshot Weekday Target"] = None
+    detail["2023 Snapshot Weekend Target"] = None
+    detail["2023 Snapshot Weekday Target Sampling Rate"] = None
+    detail["2023 Snapshot Weekend Target Sampling Rate"] = None
+    detail["2023 Snapshot Weekday Achieved Sampling Rate"] = rate_or_blank(
+        detail["Snapshot Weekday Samples"], snapshot_weekday_ridership
+    )
+    detail["2023 Snapshot Weekend Achieved Sampling Rate"] = rate_or_blank(
+        detail["Snapshot Weekend Samples"], snapshot_weekend_ridership
+    )
+
+    rolling_row = rolling_by_key.get(operator_key) if is_first_row else None
+    detail["Rolling Survey Year"] = rolling_row["Survey Year"] if rolling_row else None
+    detail["Rolling Weekday Ridership"] = rolling_row["WEEKDAY weighted"] if rolling_row else None
+    detail["Rolling Weekend Ridership"] = rolling_row["WEEKEND weighted"] if rolling_row else None
+    detail["Rolling Weekday Achieved Samples"] = rolling_row["WEEKDAY achieved sample"] if rolling_row else None
+    detail["Rolling Weekend Achieved Samples"] = rolling_row["WEEKEND achieved sample"] if rolling_row else None
+    detail["Rolling Weekday Achieved Sampling Rate"] = (
+        rate_or_blank(rolling_row["WEEKDAY achieved sample"], rolling_row["WEEKDAY weighted"]) if rolling_row else None
+    )
+    detail["Rolling Weekend Achieved Sampling Rate"] = (
+        rate_or_blank(rolling_row["WEEKEND achieved sample"], rolling_row["WEEKEND weighted"]) if rolling_row else None
+    )
+
+    for option in CONSTRAINTS:
+        for day in DAY_TYPES:
+            ridership = detail["Weekday Ridership"] if day == "Weekday" else detail["Weekend Ridership"]
+            detail[f"{option} {day} Ridership"] = ridership
+            detail[f"{option} {day} Target Sampling Rate"] = rate_or_blank(
+                detail[f"{option} {day} Sample Size"], ridership
+            )
+
 write_rows(
     RESULTS_DIR / "draft_sample_size_by_operator_and_mode.csv", draft_detail_rows, list(draft_detail_rows[0].keys())
 )
 
-draft_display_rows = []
-for row, result in zip(draft_rows, constrained_results):
-    display_row = dict(row)
-    for (option, day), column in draft_columns.items():
-        if result[f"{day} {option} Over Cap"] == "Yes":
-            display_row[column] = f"{row[column]} \u2020"
-    draft_display_rows.append(display_row)
+def draft_column(header, key, kind="count", num_key=None, den_key=None, operator_level=False):
+    return {
+        "header": header,
+        "key": key,
+        "kind": kind,
+        "num_key": num_key,
+        "den_key": den_key,
+        "operator_level": operator_level,
+    }
 
-show_table([*draft_display_rows, draft_total_row], list(draft_rows[0].keys()))
+
+draft_report_columns = [
+    draft_column("Operator", "Operator Display Name", kind="text"),
+    draft_column("Mode", "Mode", kind="text"),
+]
+capped_key_by_header = {}
+for option in CONSTRAINTS:
+    prefix = option.split(" ")[0]
+    draft_report_columns += [
+        draft_column(f"{prefix} {day.lower()} ridership", f"{option} {day} Ridership") for day in DAY_TYPES
+    ]
+    draft_report_columns += [
+        draft_column(draft_columns[(option, day)], f"{option} {day} Sample Size") for day in DAY_TYPES
+    ]
+    draft_report_columns += [
+        draft_column(
+            f"{prefix} {day.lower()} target sampling rate",
+            f"{option} {day} Target Sampling Rate",
+            kind="rate",
+            num_key=f"{option} {day} Sample Size",
+            den_key=f"{option} {day} Ridership",
+        )
+        for day in DAY_TYPES
+    ]
+    for day in DAY_TYPES:
+        capped_key_by_header[draft_columns[(option, day)]] = f"{option} {day} Capped"
+
+snapshot_and_rolling_columns = [
+    draft_column("2023 Proposed Target", "2023 Proposed Target", operator_level=True),
+    draft_column("2023 Snapshot weekday ridership", "2023 Snapshot Weekday Ridership"),
+    draft_column("2023 Snapshot weekend ridership", "2023 Snapshot Weekend Ridership"),
+    draft_column("2023 Snapshot weekday target", "2023 Snapshot Weekday Target"),
+    draft_column("2023 Snapshot weekend target", "2023 Snapshot Weekend Target"),
+    draft_column("2023 Snapshot weekday target sampling rate", "2023 Snapshot Weekday Target Sampling Rate", kind="rate"),
+    draft_column("2023 Snapshot weekend target sampling rate", "2023 Snapshot Weekend Target Sampling Rate", kind="rate"),
+    draft_column("2023 Snapshot weekday achieved samples", "Snapshot Weekday Samples"),
+    draft_column("2023 Snapshot weekend achieved samples", "Snapshot Weekend Samples"),
+    draft_column(
+        "2023 Snapshot weekday achieved sampling rate",
+        "2023 Snapshot Weekday Achieved Sampling Rate",
+        kind="rate",
+        num_key="Snapshot Weekday Samples",
+        den_key="2023 Snapshot Weekday Ridership",
+    ),
+    draft_column(
+        "2023 Snapshot weekend achieved sampling rate",
+        "2023 Snapshot Weekend Achieved Sampling Rate",
+        kind="rate",
+        num_key="Snapshot Weekend Samples",
+        den_key="2023 Snapshot Weekend Ridership",
+    ),
+    draft_column("Current rolling survey weekday ridership", "Rolling Weekday Ridership", operator_level=True),
+    draft_column("Current rolling survey weekend ridership", "Rolling Weekend Ridership", operator_level=True),
+    draft_column("Current rolling survey weekday achieved samples", "Rolling Weekday Achieved Samples", operator_level=True),
+    draft_column("Current rolling survey weekend achieved samples", "Rolling Weekend Achieved Samples", operator_level=True),
+    draft_column(
+        "Current rolling survey weekday achieved sampling rate",
+        "Rolling Weekday Achieved Sampling Rate",
+        kind="rate",
+        num_key="Rolling Weekday Achieved Samples",
+        den_key="Rolling Weekday Ridership",
+        operator_level=True,
+    ),
+    draft_column(
+        "Current rolling survey weekend achieved sampling rate",
+        "Rolling Weekend Achieved Sampling Rate",
+        kind="rate",
+        num_key="Rolling Weekend Achieved Samples",
+        den_key="Rolling Weekend Ridership",
+        operator_level=True,
+    ),
+]
+draft_report_columns += snapshot_and_rolling_columns
+
+kind_by_header = {column["header"]: column["kind"] for column in draft_report_columns}
+
+
+def report_value(detail: dict, column: dict, first_row: bool):
+    """Cell value for one row; None means the data is missing. Operator-level cells are blank on later rows of an operator."""
+    if column["operator_level"] and not first_row:
+        return ""
+    if column["kind"] == "rate" and column["num_key"]:
+        return rate_or_blank(detail[column["num_key"]], detail[column["den_key"]])
+    return detail[column["key"]]
+
+
+def format_report_value(value, kind: str):
+    if value is None or isinstance(value, str):
+        return value
+    return f"{value:.2%}" if kind == "rate" else f"{value:,}"
+
+
+draft_report_rows = []
+seen_operators = set()
+for detail in draft_detail_rows:
+    first_row = detail["Operator Display Name"] not in seen_operators
+    seen_operators.add(detail["Operator Display Name"])
+    report_row = {}
+    for column in draft_report_columns:
+        if column["kind"] == "text":
+            report_row[column["header"]] = detail[column["key"]]
+            continue
+        value = report_value(detail, column, first_row)
+        report_row[column["header"]] = "Missing" if value is None else value
+    draft_report_rows.append(report_row)
+
+draft_report_total = {"Operator": "TOTAL (all operators and modes)", "Mode": ""}
+for column in draft_report_columns[2:]:
+    if column["kind"] == "rate":
+        pairs = [
+            (detail[column["num_key"]], detail[column["den_key"]])
+            for detail in draft_detail_rows
+            if column["num_key"] and detail[column["num_key"]] is not None and detail[column["den_key"]] is not None
+        ]
+        total = rate_or_blank(sum(num for num, _ in pairs), sum(den for _, den in pairs)) if pairs else None
+    else:
+        present = [detail[column["key"]] for detail in draft_detail_rows if detail[column["key"]] is not None]
+        total = sum(present) if present else None
+    draft_report_total[column["header"]] = "Missing" if total is None else total
+
+draft_report_display = []
+for detail, report_row in zip(draft_detail_rows, draft_report_rows):
+    display_row = {}
+    for column in draft_report_columns:
+        header = column["header"]
+        value = format_report_value(report_row[header], column["kind"])
+        if header in capped_key_by_header and detail[capped_key_by_header[header]] == "Yes":
+            value = f"{value} \u2020"
+        display_row[header] = value
+    draft_report_display.append(display_row)
+
+show_table(
+    [
+        *draft_report_display,
+        {header: format_report_value(value, kind_by_header.get(header, "text")) for header, value in draft_report_total.items()},
+    ],
+    [column["header"] for column in draft_report_columns],
+)
 ```
 
 ### Operators and modes capped at the maximum sampling rate
 
-For each operator and mode marked † above, the sample size is limited by `MAX_SAMPLING_RATE` rather than by the margin of error solved in Step 4. The table shows the margin of error indicated in the column heading and the higher margin of error that the capped sample size achieves.
+For each operator and mode marked † above, the sample size is limited by `MAX_SAMPLING_RATE` rather than by the margin of error solved in Part 4. The table shows the margin of error indicated in the column heading and the higher margin of error that the capped sample size achieves.
 
 ```{python}
 #| label: step5-capped
@@ -1446,13 +1884,13 @@ if capped_entries:
     show_table(capped_entries, list(capped_entries[0].keys()))
 ```
 
-## Step 5 validation
+## Part 5 validation
 
 ```{python}
 #| label: step5-validate
 assert [(row["Operator"], row["Snapshot Canonical Operator"], row["Mode"]) for row in draft_rows] == [
     (row["Operator"], row["Snapshot Canonical Operator"], row["Mode"]) for row in step1_rows
-], "Draft table rows differ from the Step 1 main output"
+], "Draft table rows differ from the Part 1 main output"
 for option, limits in CONSTRAINTS.items():
     weekday_total = draft_total_row[draft_columns[(option, "Weekday")]]
     weekend_total = draft_total_row[draft_columns[(option, "Weekend")]]
@@ -1466,11 +1904,308 @@ for entry in capped_entries:
 
 show_table(
     [
-        {"Check": "Rows match the Step 1 main output, in the same order", "Result": f"passed ({len(draft_rows)} rows)"},
+        {"Check": "Rows match the Part 1 main output, in the same order", "Result": f"passed ({len(draft_rows)} rows)"},
         {"Check": "Weekday totals are within the weekday limits", "Result": "passed"},
         {"Check": "Weekday + weekend totals are within their limits", "Result": "passed"},
         {"Check": "Capped sample sizes achieve a higher margin of error than indicated", "Result": f"passed ({len(capped_entries)} capped)"},
     ],
     ["Check", "Result"],
 )
+```
+
+# Part 6: Cost to Be Borne by Operators
+
+## Purpose
+
+This part distributes the survey budget for each option across operators, in proportion to each operator's share of the final sample size from Part 4. It then shows 20% of each operator's cost under two scenarios:
+
+1. **Scenario 1:** only the big seven operators pay 20% of their cost: AC Transit, BART, Caltrain, Golden Gate Transit, Muni (SFMTA), SamTrans, and VTA.
+2. **Scenario 2:** all operators pay 20% of their cost.
+
+Each option has a low-end and a high-end budget.
+
+## Budgets and settings
+
+```{python}
+#| label: part6-settings
+#| code-fold: false
+# Edit these: budgets in dollars for each option, the share of cost paid by operators, and the big seven operators.
+COST_BUDGETS = {
+    "2-year option": {"Low end": 1_220_000, "High end": 1_500_000},
+    "4-year option": {"Low end": 2_300_000, "High end": 3_000_000},
+}
+COST_SHARE_PAID = 0.20
+BIG_SEVEN = ["AC Transit", "BART", "Caltrain", "Golden Gate Transit", "Muni", "SamTrans", "VTA"]
+
+assert 0 < COST_SHARE_PAID <= 1, "COST_SHARE_PAID must be above 0 and at most 1"
+```
+
+## Cost allocation
+
+Each operator's share is its final sample size (weekday + weekend, all modes combined, from Part 4) divided by the total for that option. The cost allocated to an operator is its share times the budget. The shares add up to 100%, so the allocated costs add up to the budget.
+
+```{python}
+#| label: part6-cost
+OPERATOR_ORDER = list(dict.fromkeys(row["Operator Display Name"] for row in draft_detail_rows))
+missing_big_seven = sorted(set(BIG_SEVEN) - set(OPERATOR_ORDER))
+assert not missing_big_seven, f"Big seven operators not found: {missing_big_seven}"
+
+cost_by_operator = {}
+for option, budget in COST_BUDGETS.items():
+    samples = {name: 0 for name in OPERATOR_ORDER}
+    for row in draft_detail_rows:
+        for day in DAY_TYPES:
+            samples[row["Operator Display Name"]] += row[f"{option} {day} Sample Size"]
+    total_samples = sum(samples.values())
+    assert total_samples > 0, option
+    cost_by_operator[option] = {}
+    for name in OPERATOR_ORDER:
+        share = samples[name] / total_samples
+        cost_by_operator[option][name] = {
+            "Final samples": samples[name],
+            "Share": share,
+            "Low end": share * budget["Low end"],
+            "High end": share * budget["High end"],
+        }
+    for end, amount in budget.items():
+        assert abs(sum(cost_by_operator[option][name][end] for name in OPERATOR_ORDER) - amount) < 1e-6, (option, end)
+
+
+def operator_payment(option: str, end: str, scenario: int) -> float:
+    """Amount paid by operators at one end of the budget: scenario 1 is the big seven only, scenario 2 is all operators."""
+    names = BIG_SEVEN if scenario == 1 else OPERATOR_ORDER
+    return COST_SHARE_PAID * sum(cost_by_operator[option][name][end] for name in names)
+
+
+def money(value: float) -> str:
+    return f"{value:,.0f}"
+
+
+cost_csv_rows = []
+for option, operators in cost_by_operator.items():
+    for name, values in operators.items():
+        cost_csv_rows.append(
+            {
+                "Option": option,
+                "Operator": name,
+                "Big seven": "Yes" if name in BIG_SEVEN else "No",
+                "Final samples (weekday + weekend)": values["Final samples"],
+                "Share of samples": round(values["Share"], 6),
+                "Cost low end": round(values["Low end"], 2),
+                "Cost high end": round(values["High end"], 2),
+                f"{COST_SHARE_PAID:.0%} of cost low end": round(COST_SHARE_PAID * values["Low end"], 2),
+                f"{COST_SHARE_PAID:.0%} of cost high end": round(COST_SHARE_PAID * values["High end"], 2),
+            }
+        )
+write_rows(RESULTS_DIR / "cost_by_operator.csv", cost_csv_rows, list(cost_csv_rows[0].keys()))
+
+
+def show_cost_table(option: str) -> None:
+    """Display each operator's share of the samples, allocated cost, and share paid, at both ends of the budget."""
+    budget = COST_BUDGETS[option]
+    rows = [
+        {
+            "Operator": name,
+            "Big seven": "Yes" if name in BIG_SEVEN else "",
+            "Share of samples": f"{values['Share']:.1%}",
+            "Cost, low end (USD)": money(values["Low end"]),
+            "Cost, high end (USD)": money(values["High end"]),
+            f"{COST_SHARE_PAID:.0%} of cost, low end (USD)": money(COST_SHARE_PAID * values["Low end"]),
+            f"{COST_SHARE_PAID:.0%} of cost, high end (USD)": money(COST_SHARE_PAID * values["High end"]),
+        }
+        for name, values in cost_by_operator[option].items()
+    ]
+    total_row = {
+        "Operator": "TOTAL (all operators)",
+        "Share of samples": f"{sum(values['Share'] for values in cost_by_operator[option].values()):.1%}",
+        "Cost, low end (USD)": money(budget["Low end"]),
+        "Cost, high end (USD)": money(budget["High end"]),
+        f"{COST_SHARE_PAID:.0%} of cost, low end (USD)": money(COST_SHARE_PAID * budget["Low end"]),
+        f"{COST_SHARE_PAID:.0%} of cost, high end (USD)": money(COST_SHARE_PAID * budget["High end"]),
+    }
+    show_table([*rows, total_row], list(rows[0].keys()))
+```
+
+### 2-year option
+
+```{python}
+#| label: part6-2-year
+show_cost_table("2-year option")
+```
+
+### 4-year option
+
+```{python}
+#| label: part6-4-year
+show_cost_table("4-year option")
+```
+
+## Operator payments by scenario
+
+- **Scenario 1 (only the big seven pay 20%):** the operators in the big seven pay 20% of their allocated cost. Other operators pay nothing in this scenario.
+- **Scenario 2 (all operators pay 20%):** every operator pays 20% of its allocated cost, so the total is 20% of the budget.
+
+The table gives the budget and the amount paid by operators at the low and high end of each option's budget.
+
+```{python}
+#| label: part6-scenarios
+scenario_rows = []
+for scenario, label in (
+    (1, f"1) Only the big seven pay {COST_SHARE_PAID:.0%}"),
+    (2, f"2) All operators pay {COST_SHARE_PAID:.0%}"),
+):
+    for option, budget in COST_BUDGETS.items():
+        scenario_rows.append(
+            {
+                "Scenario": label,
+                "Option": option,
+                "Budget, low end (USD)": money(budget["Low end"]),
+                "Budget, high end (USD)": money(budget["High end"]),
+                "Operators pay, low end (USD)": money(operator_payment(option, "Low end", scenario)),
+                "Operators pay, high end (USD)": money(operator_payment(option, "High end", scenario)),
+            }
+        )
+        if scenario == 2:
+            for end, amount in budget.items():
+                assert abs(operator_payment(option, end, scenario) - COST_SHARE_PAID * amount) < 1e-6, (option, end)
+
+show_table(scenario_rows, list(scenario_rows[0].keys()))
+```
+
+# Excel output
+
+Every render writes the introduction, the draft table, and the Part 6 cost tables to one workbook, `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx`. Each table is on its own sheet.
+
+```{python}
+#| label: step5-excel
+from openpyxl.styles import Alignment, Font
+from openpyxl.utils import get_column_letter
+
+EXCEL_PATH = RESULTS_DIR / "Draft_Sample_Sizes_by_Operator_and_Mode.xlsx"
+PDF_DAGGER = "\u2020"
+PDF_OPTIONS = list(CONSTRAINTS)
+
+NOTES_MARKDOWN = """## What these sample sizes cover
+
+These numbers are for the base surveys. Operators may optionally fund add-on samples to increase sample sizes for specific routes, rider groups, or service periods, so that survey resources can be concentrated where greater precision is most important.
+
+## Data sources and notes
+
+Ridership data used in this draft sample size calculation is based on June 2026 National Transit Database (NTD) Unlinked Passenger Trips (UPT) data, with the exception of operators not included in the NTD: Rio Vista Delta Breeze (2026), Union City Transit (2025), and Vacaville City Coach (2026), for which alternative ridership data sources were used.
+
+The transit mode split is based on June 2026 NTD ridership by Bus, Rail, and Ferry.
+
+These figures are intended for **planning purposes only**. MTC will use the most up-to-date ridership and mode split data available closer to the start of data collection to refine the final sample size calculations."""
+
+
+COST_INTRO_MARKDOWN = f"""The survey budget for each option is distributed across operators in proportion to each operator's share of the final sample size (weekday and weekend, all modes combined). Each option is shown at its low-end and high-end budget. Each operator's share of the cost is then {COST_SHARE_PAID:.0%} of its allocated cost.
+
+Two scenarios are shown. In scenario 1, only the big seven operators pay {COST_SHARE_PAID:.0%} of their allocated cost: AC Transit, BART, Caltrain, Golden Gate Transit, Muni (SFMTA), SamTrans, and VTA. In scenario 2, all operators pay {COST_SHARE_PAID:.0%} of their allocated cost."""
+
+
+draft_df = pd.concat([pd.DataFrame(draft_report_rows), pd.DataFrame([draft_report_total])], ignore_index=True)
+for option in PDF_OPTIONS:
+    for day in DAY_TYPES:
+        capped_column = f"{option} {day} Capped"
+        draft_df[capped_column] = [row[capped_column] for row in draft_detail_rows] + [""]
+
+cost_frames = {}
+for option in COST_BUDGETS:
+    rows = [
+        {
+            "Operator": name,
+            "Big seven": "Yes" if name in BIG_SEVEN else "",
+            "Share of samples": values["Share"],
+            "Cost, low end": values["Low end"],
+            "Cost, high end": values["High end"],
+            f"{COST_SHARE_PAID:.0%} of cost, low end": COST_SHARE_PAID * values["Low end"],
+            f"{COST_SHARE_PAID:.0%} of cost, high end": COST_SHARE_PAID * values["High end"],
+        }
+        for name, values in cost_by_operator[option].items()
+    ]
+    budget = COST_BUDGETS[option]
+    rows.append(
+        {
+            "Operator": "TOTAL (all operators)",
+            "Big seven": "",
+            "Share of samples": 1.0,
+            "Cost, low end": budget["Low end"],
+            "Cost, high end": budget["High end"],
+            f"{COST_SHARE_PAID:.0%} of cost, low end": COST_SHARE_PAID * budget["Low end"],
+            f"{COST_SHARE_PAID:.0%} of cost, high end": COST_SHARE_PAID * budget["High end"],
+        }
+    )
+    cost_frames[option] = pd.DataFrame(rows)
+
+scenario_rows = []
+for scenario, label in (
+    (1, f"1) Only the big seven pay {COST_SHARE_PAID:.0%}"),
+    (2, f"2) All operators pay {COST_SHARE_PAID:.0%}"),
+):
+    for option, budget in COST_BUDGETS.items():
+        scenario_rows.append(
+            {
+                "Scenario": label,
+                "Option": option,
+                "Budget, low end": budget["Low end"],
+                "Budget, high end": budget["High end"],
+                "Operators pay, low end": operator_payment(option, "Low end", scenario),
+                "Operators pay, high end": operator_payment(option, "High end", scenario),
+            }
+        )
+scenario_df = pd.DataFrame(scenario_rows)
+
+intro_rows = []
+for block in ("\n".join(intro_lines), NOTES_MARKDOWN, COST_INTRO_MARKDOWN):
+    for line in block.split("\n"):
+        intro_rows.append(re.sub(r"\*\*", "", re.sub(r"^#+\s*", "", line)))
+    intro_rows.append("")
+intro_df = pd.DataFrame({"Introduction and notes": intro_rows})
+
+with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
+    intro_df.to_excel(writer, sheet_name="Introduction", index=False)
+    draft_df.to_excel(writer, sheet_name="Draft sample sizes", index=False)
+    draft_worksheet = writer.sheets["Draft sample sizes"]
+    header_position = {header: position for position, header in enumerate(draft_df.columns, start=1)}
+    operator_level_headers = [
+        column["header"] for column in draft_report_columns if column["operator_level"] or column["key"] == "Operator Display Name"
+    ]
+    group_start = 0
+    while group_start < len(draft_detail_rows):
+        group_end = group_start
+        while (
+            group_end + 1 < len(draft_detail_rows)
+            and draft_detail_rows[group_end + 1]["Operator Display Name"] == draft_detail_rows[group_start]["Operator Display Name"]
+        ):
+            group_end += 1
+        for header in operator_level_headers if group_end > group_start else []:
+            draft_worksheet.merge_cells(
+                start_row=group_start + 2,
+                start_column=header_position[header],
+                end_row=group_end + 2,
+                end_column=header_position[header],
+            )
+        group_start = group_end + 1
+    pd.DataFrame({"Note": [f"{PDF_DAGGER} Limited to the maximum of {MAX_SAMPLING_RATE:.0%} of ridership, so the margin of error is higher than the one stated in the introduction."]}).to_excel(
+        writer, sheet_name="Draft sample sizes", index=False, header=False, startrow=len(draft_df) + 2
+    )
+    for option, frame in cost_frames.items():
+        frame.to_excel(writer, sheet_name=f"Cost {option}"[:31], index=False)
+    scenario_df.to_excel(writer, sheet_name="Operator payments", index=False)
+
+    for sheet_name, frame in (
+        ("Introduction", intro_df),
+        ("Draft sample sizes", draft_df),
+        *((f"Cost {option}"[:31], frame) for option, frame in cost_frames.items()),
+        ("Operator payments", scenario_df),
+    ):
+        worksheet = writer.sheets[sheet_name]
+        for cell in worksheet[1]:
+            cell.font = Font(bold=True)
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+        for index, column in enumerate(frame.columns, start=1):
+            worksheet.column_dimensions[get_column_letter(index)].width = 10
+        if sheet_name == "Introduction":
+            worksheet.column_dimensions["A"].width = 120
+display(Markdown(f"Excel output written to `results/{EXCEL_PATH.name}`."))
 ```
