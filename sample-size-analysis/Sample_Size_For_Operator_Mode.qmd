@@ -616,6 +616,7 @@ for non_ntd_row in non_ntd:
         operator_modes, non_ntd_row["Non-NTD Weekday UPT"], non_ntd_row["Non-NTD Weekend UPT"], identity
     )
 
+allocation.sort(key=lambda row: row["Operator Display Name"].casefold())
 output_modes = {(row["Snapshot Canonical Operator"], row["Mode"]) for row in allocation}
 unplaced_samples = sorted(
     key
@@ -1720,6 +1721,7 @@ draft_report_columns = [
     draft_column("Mode", "Mode", kind="text"),
 ]
 capped_key_by_header = {}
+option_last_header = {}
 for option in CONSTRAINTS:
     prefix = option.split(" ")[0]
     draft_report_columns += [
@@ -1740,7 +1742,7 @@ for option in CONSTRAINTS:
     ]
     for day in DAY_TYPES:
         capped_key_by_header[draft_columns[(option, day)]] = f"{option} {day} Capped"
-
+    option_last_header[option] = draft_report_columns[-1]["header"]
 snapshot_and_rolling_columns = [
     draft_column("2023 Proposed Target", "2023 Proposed Target", operator_level=True),
     draft_column("2023 Snapshot weekday ridership", "2023 Snapshot Weekday Ridership"),
@@ -1803,7 +1805,7 @@ def report_value(detail: dict, column: dict, first_row: bool):
 def format_report_value(value, kind: str):
     if value is None or isinstance(value, str):
         return value
-    return f"{value:.2%}" if kind == "rate" else f"{value:,}"
+    return f"{value:.1%}" if kind == "rate" else f"{value:,}"
 
 
 draft_report_rows = []
@@ -2104,10 +2106,23 @@ Two scenarios are shown. In scenario 1, only the big seven operators pay {COST_S
 
 
 draft_df = pd.concat([pd.DataFrame(draft_report_rows), pd.DataFrame([draft_report_total])], ignore_index=True)
+capped_columns_by_option = {}
 for option in PDF_OPTIONS:
+    capped_columns_by_option[option] = []
     for day in DAY_TYPES:
         capped_column = f"{option} {day} Capped"
         draft_df[capped_column] = [row[capped_column] for row in draft_detail_rows] + [""]
+        capped_columns_by_option[option].append(capped_column)
+
+capped_anchor = {option_last_header[option]: capped_columns_by_option[option] for option in PDF_OPTIONS}
+all_capped_columns = [column for columns in capped_columns_by_option.values() for column in columns]
+draft_column_order = []
+for column in draft_df.columns:
+    if column in all_capped_columns:
+        continue
+    draft_column_order.append(column)
+    draft_column_order += capped_anchor.get(column, [])
+draft_df = draft_df[draft_column_order]
 
 cost_frames = {}
 for option in COST_BUDGETS:
@@ -2156,20 +2171,26 @@ for scenario, label in (
 scenario_df = pd.DataFrame(scenario_rows)
 
 intro_rows = []
+intro_heading_levels = {}
 for block in ("\n".join(intro_lines), NOTES_MARKDOWN, COST_INTRO_MARKDOWN):
     for line in block.split("\n"):
+        heading = re.match(r"^(#+)\s", line)
+        if heading:
+            intro_heading_levels[len(intro_rows) + 1] = len(heading.group(1))
         intro_rows.append(re.sub(r"\*\*", "", re.sub(r"^#+\s*", "", line)))
     intro_rows.append("")
 intro_df = pd.DataFrame({"Introduction and notes": intro_rows})
+HEADING_FONT_SIZES = {1: 18, 2: 16, 3: 13}
 
 with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
-    intro_df.to_excel(writer, sheet_name="Introduction", index=False)
+    intro_df.to_excel(writer, sheet_name="Introduction", index=False, header=False)
     draft_df.to_excel(writer, sheet_name="Draft sample sizes", index=False)
     draft_worksheet = writer.sheets["Draft sample sizes"]
     header_position = {header: position for position, header in enumerate(draft_df.columns, start=1)}
     operator_level_headers = [
         column["header"] for column in draft_report_columns if column["operator_level"] or column["key"] == "Operator Display Name"
     ]
+    rate_headers = [column["header"] for column in draft_report_columns if column["kind"] == "rate"]
     group_start = 0
     while group_start < len(draft_detail_rows):
         group_end = group_start
@@ -2200,11 +2221,19 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         ("Operator payments", scenario_df),
     ):
         worksheet = writer.sheets[sheet_name]
-        for cell in worksheet[1]:
-            cell.font = Font(bold=True)
-            cell.alignment = Alignment(wrap_text=True, vertical="top")
+        if sheet_name == "Introduction":
+            for row, level in intro_heading_levels.items():
+                worksheet.cell(row=row, column=1).font = Font(bold=True, size=HEADING_FONT_SIZES.get(level, 11))
+        else:
+            for cell in worksheet[1]:
+                cell.font = Font(bold=True)
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
         for index, column in enumerate(frame.columns, start=1):
             worksheet.column_dimensions[get_column_letter(index)].width = 10
+        if sheet_name == "Draft sample sizes":
+            for header in rate_headers:
+                for row in range(2, len(frame) + 2):
+                    worksheet.cell(row=row, column=header_position[header]).number_format = "0.0%"
         if sheet_name == "Introduction":
             worksheet.column_dimensions["A"].width = 120
 display(Markdown(f"Excel output written to `results/{EXCEL_PATH.name}`."))
