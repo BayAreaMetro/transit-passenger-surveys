@@ -1928,14 +1928,18 @@ Each option has a low-end and a high-end budget.
 
 ## Budgets and settings
 
+The budget for each option is a simple cost model of its total sample size (weekday and weekend, all operators and modes, from Part 5). The low end is \$400,000 plus \$37 per sample, and the high end is \$514,723 plus \$46.938 per sample. The contract length sets how the total is spread over years: the 4-year option's total is divided by 4 and the 2-year option's by 2.
+
 ```{python}
 #| label: part6-settings
 #| code-fold: false
-# Edit these: budgets in dollars for each option, the share of cost paid by operators, and the big seven operators.
-COST_BUDGETS = {
-    "2-year option": {"Low end": 1_220_000, "High end": 1_500_000},
-    "4-year option": {"Low end": 2_300_000, "High end": 3_000_000},
+# Edit these: the cost model, contract years, annual limit for MTC, the share of cost paid by operators, and the big seven operators.
+COST_MODEL = {
+    "Low end": {"Fixed": 400_000, "Per sample": 37},
+    "High end": {"Fixed": 514_723, "Per sample": 46.938},
 }
+CONTRACT_YEARS = {"2-year option": 2, "4-year option": 4}
+MTC_ANNUAL_LIMIT = 600_000
 COST_SHARE_PAID = 0.20
 BIG_SEVEN = ["AC Transit", "BART", "Caltrain", "Golden Gate Transit", "Muni", "SamTrans", "VTA"]
 
@@ -1944,7 +1948,7 @@ assert 0 < COST_SHARE_PAID <= 1, "COST_SHARE_PAID must be above 0 and at most 1"
 
 ## Cost allocation
 
-Each operator's share is its final sample size (weekday + weekend, all modes combined, from Part 4) divided by the total for that option. The cost allocated to an operator is its share times the budget. The shares add up to 100%, so the allocated costs add up to the budget.
+Each operator's share is its final sample size (weekday + weekend, all modes combined, from Part 4) divided by the total for that option. The cost allocated to an operator is its share times the budget from the cost model. The shares add up to 100%, so the allocated costs add up to the budget.
 
 ```{python}
 #| label: part6-cost
@@ -1952,12 +1956,23 @@ OPERATOR_ORDER = list(dict.fromkeys(row["Operator Display Name"] for row in draf
 missing_big_seven = sorted(set(BIG_SEVEN) - set(OPERATOR_ORDER))
 assert not missing_big_seven, f"Big seven operators not found: {missing_big_seven}"
 
-cost_by_operator = {}
-for option, budget in COST_BUDGETS.items():
-    samples = {name: 0 for name in OPERATOR_ORDER}
+samples_by_option = {}
+for option in CONTRACT_YEARS:
+    samples_by_option[option] = {name: 0 for name in OPERATOR_ORDER}
     for row in draft_detail_rows:
         for day in DAY_TYPES:
-            samples[row["Operator Display Name"]] += row[f"{option} {day} Sample Size"]
+            samples_by_option[option][row["Operator Display Name"]] += row[f"{option} {day} Sample Size"]
+COST_BUDGETS = {
+    option: {
+        end: model["Fixed"] + model["Per sample"] * sum(samples_by_option[option].values())
+        for end, model in COST_MODEL.items()
+    }
+    for option in CONTRACT_YEARS
+}
+
+cost_by_operator = {}
+for option, budget in COST_BUDGETS.items():
+    samples = samples_by_option[option]
     total_samples = sum(samples.values())
     assert total_samples > 0, option
     cost_by_operator[option] = {}
@@ -2072,6 +2087,40 @@ for scenario, label in (
                 assert abs(operator_payment(option, end, scenario) - COST_SHARE_PAID * amount) < 1e-6, (option, end)
 
 show_table(scenario_rows, list(scenario_rows[0].keys()))
+```
+
+## MTC annual cost check
+
+Each option's total cost is divided by its contract years (4 for the 4-year option, 2 for the 2-year option). MTC's cost is checked three ways: the full cost with no operator payments, scenario 1 (the big seven pay 20%), and scenario 2 (all operators pay 20%). In each case, MTC's cost is the total minus what operators pay. The check passes when MTC's annual cost at both ends of the budget is at or below the MTC annual limit.
+
+```{python}
+#| label: part6-mtc-check
+mtc_check_rows = []
+for option, budget in COST_BUDGETS.items():
+    years = CONTRACT_YEARS[option]
+    for end, amount in budget.items():
+        for label, operator_pays in (
+            ("Full cost, no operator payments", 0.0),
+            (f"Scenario 1 (big seven pay {COST_SHARE_PAID:.0%})", operator_payment(option, end, 1)),
+            (f"Scenario 2 (all operators pay {COST_SHARE_PAID:.0%})", operator_payment(option, end, 2)),
+        ):
+            mtc_cost = amount - operator_pays
+            annual = mtc_cost / years
+            mtc_check_rows.append(
+                {
+                    "Option": option,
+                    "End": end,
+                    "Case": label,
+                    "Total cost (USD)": money(amount),
+                    "Operators pay (USD)": money(operator_pays),
+                    "MTC cost (USD)": money(mtc_cost),
+                    "Contract years": years,
+                    "MTC annual cost (USD)": money(annual),
+                    "Annual limit (USD)": money(MTC_ANNUAL_LIMIT),
+                    "Within limit": "Yes" if annual <= MTC_ANNUAL_LIMIT else "No",
+                }
+            )
+show_table(mtc_check_rows, list(mtc_check_rows[0].keys()))
 ```
 
 # Excel output
