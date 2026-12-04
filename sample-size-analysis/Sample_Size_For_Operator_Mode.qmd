@@ -1029,13 +1029,16 @@ for day in ("Weekday", "Weekend"):
 
 ## Final sample size requirement by operator and mode
 
-Each table shows the population $N$, $n_0$, the sample size $n$ after the finite population adjustment, its sampling rate, and the final sample size after the cap. There is one table for each day type and margin of error. A final sample size marked "capped" was reduced to the maximum sampling rate. The total row adds up $N$ and the sample sizes, which is the total needed if every operator and mode is sampled separately.
+Each table shows the population $N$, the sample size $n$ after the finite population adjustment, its sampling rate, and the final sample size after the cap. The value of $n_0$ is the same for every row of a table, so it is shown once above the table. There is one table for each day type and margin of error. A final sample size marked "capped" was reduced to the maximum sampling rate. The total row adds up $N$ and the sample sizes, which is the total needed if every operator and mode is sampled separately.
 
 ```{python}
 #| label: sample-size-tables
 def show_sample_size_table(day: str, label: str) -> None:
-    """Display one day type and margin of error: population, n0, adjusted sample size, rate, final size."""
+    """Display one day type and margin of error: population, adjusted sample size, rate, final size."""
     rows = []
+    n0_values = {f"{result[f'{day} n0 +/-{label}']:.2f}" for result in results}
+    assert len(n0_values) == 1, f"n0 should be constant for {day} +/-{label}, found {n0_values}"
+    display(Markdown(f"$n_0$ for {day.lower()}, margin of error +/-{label}: **{n0_values.pop()}**"))
     for result in results:
         capped = result[f"{day} Over Cap +/-{label}"] == "Yes"
         final = result[f"{day} Final Sample Size +/-{label}"]
@@ -1045,7 +1048,6 @@ def show_sample_size_table(day: str, label: str) -> None:
                 "Operator Key": result["Operator Key"],
                 "Mode": result["Mode"],
                 "Population (N)": result[f"{day} UPT"],
-                "n0": f"{result[f'{day} n0 +/-{label}']:.2f}",
                 "n after adjustment": result[f"{day} n after adjustment +/-{label}"],
                 "Sampling rate": f"{result[f'{day} Sampling Rate +/-{label}']:.1%}",
                 "Final sample size": f"{final} (capped)" if capped else final,
@@ -1262,7 +1264,7 @@ show_table(
 
 ## Sample size by operator and mode
 
-One table for each option and day type. Each table has the same rows, in the same order, as the Part 1 main output. It shows ridership (N), the cap on ridership, $n_0$, the sample size after the finite population adjustment, its sampling rate, whether it is over the cap, and the final sample size, with a total row.
+One table for each option and day type. Each table has the same rows, in the same order, as the Part 1 main output. It shows ridership (N), the cap on ridership, the sample size after the finite population adjustment, its sampling rate, whether it is over the cap, and the final sample size, with a total row. The value of $n_0$ is the same for every row of a table, so it is shown once above the table.
 
 ```{python}
 #| label: step3-tables
@@ -1270,6 +1272,9 @@ def show_user_moe_tables(option: str) -> None:
     """Display the weekday and weekend tables for one option."""
     for day in DAY_TYPES:
         margin = USER_MARGINS_OF_ERROR[option][day]
+        n0_values = {f"{result[f'{day} {option} n0']:.2f}" for result in user_results}
+        assert len(n0_values) == 1, f"n0 should be constant for {option}, {day}, found {n0_values}"
+        display(Markdown(f"$n_0$ for {option}, {day}: **{n0_values.pop()}**"))
         rows = [
             {
                 "Operator": result["Operator"],
@@ -1277,7 +1282,6 @@ def show_user_moe_tables(option: str) -> None:
                 "Mode": result["Mode"],
                 "Ridership (N)": result[f"{day} UPT"],
                 f"{MAX_SAMPLING_RATE:.0%} of ridership": f"{MAX_SAMPLING_RATE * result[f'{day} UPT']:.1f}",
-                "n0": f"{result[f'{day} {option} n0']:.2f}",
                 "n after adjustment": result[f"{day} {option} n after adjustment"],
                 "Sampling rate": f"{result[f'{day} {option} Sampling Rate']:.1%}",
                 f"Over {MAX_SAMPLING_RATE:.0%} cap?": result[f"{day} {option} Over Cap"],
@@ -1526,14 +1530,16 @@ write_rows(RESULTS_DIR / "sample_size_constrained_moe.csv", constrained_results,
 def show_constrained_tables(option: str) -> None:
     """Display the weekday and weekend tables for one option at its solved margins of error."""
     for day in DAY_TYPES:
+        n0_values = {f"{result[f'{day} {option} n0']:.2f}" for result in constrained_results}
+        assert len(n0_values) == 1, f"n0 should be constant for {option}, {day}, found {n0_values}"
+        display(Markdown(f"$n_0$ for {option}, {day}: **{n0_values.pop()}**"))
         rows = [
             {
                 "Operator": result["Operator"],
-            "Operator Key": result["Operator Key"],
+                "Operator Key": result["Operator Key"],
                 "Mode": result["Mode"],
                 "Ridership (N)": result[f"{day} UPT"],
                 f"{MAX_SAMPLING_RATE:.0%} of ridership": f"{MAX_SAMPLING_RATE * result[f'{day} UPT']:.1f}",
-                "n0": f"{result[f'{day} {option} n0']:.2f}",
                 "n after adjustment": result[f"{day} {option} n after adjustment"],
                 "Sampling rate": f"{result[f'{day} {option} Sampling Rate']:.1%}",
                 f"Over {MAX_SAMPLING_RATE:.0%} cap?": result[f"{day} {option} Over Cap"],
@@ -1682,7 +1688,7 @@ display(Markdown(approach_text))
 
 The draft sample size for each operator and mode, from the Part 4 results: weekday and weekend for the 4-year option, and weekday and weekend for the 2-year option. Each option and day type has one target column. A sample size marked † was capped at the maximum sampling rate, so the margin of error achieved for that operator and mode is higher than the margin of error solved in Part 4; these cases are listed with their achieved margin of error below the table. Rows are the same, in the same order, as the Part 1 main output, and the total row adds up all operators and modes. The table is saved to `results/draft_sample_size_by_operator_and_mode.csv`. Every render also writes this table, with the introduction and the Part 6 cost tables, to `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx` (see the Excel output section at the end).
 
-The table has the assumed weekday and weekend ridership, the maximum sampling rate, and the four minimum sampling rates (4-year and 2-year, weekday and weekend) once for each operator and mode. Then come the 4-year option and 2-year option columns, each in this order: target samples (weekday, weekend), target sampling rate (weekday, weekend), cap applied (weekday, weekend), floor applied (weekday, weekend), and expected margin of error (weekday, weekend). Then come the 2023 snapshot columns, in this order: weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). Last come the last rolling survey columns, in this order: year, weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). The 2023 snapshot weekday target is the proposed target, and its sampling rate is that target divided by the operator's total 2023 snapshot weekday ridership. The 2023 snapshot weekend target is not available, because the proposed target has no weekend value. The last rolling survey year, weekday target, and weekend target come from the "Last Surveys" tab of the cost calculator and `Rolling_survey_achieved_samples.csv` (weighted ridership and achieved samples) for each operator's first row. For the operators listed in `Rolling_surveys_not_yet_in_standardized_database.csv`, the values come from that file instead, for each mode it lists (VTA's Bus and Rail are separate rows), and "na" values are marked "Missing". The last rolling survey weekend target is marked "Missing" unless the pending file gives one. Values that are not available are marked "Missing". The 2023 proposed target is per operator, so it appears on the operator's first row and is merged across its rows in the Excel output. The last rolling survey columns are per operator and mode, so they are not merged across an operator's rows; they are blank on other rows of an operator unless that row is listed in the pending file. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
+The table has the assumed weekday and weekend ridership, then the 4-year option and 2-year option columns, each in this order: target samples (weekday, weekend), target sampling rate (weekday, weekend), cap applied (weekday, weekend), floor applied (weekday, weekend), and expected margin of error (weekday, weekend). The maximum sampling rate and the four minimum sampling rates (4-year and 2-year, weekday and weekend) are the same for every operator and mode, so the Excel table does not repeat them in each row; they are shown once on the Assumptions tab, and the table's formulas refer to those cells. Then come the 2023 snapshot columns, in this order: weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). Last come the last rolling survey columns, in this order: year, weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). The 2023 snapshot weekday target is the proposed target, and its sampling rate is that target divided by the operator's total 2023 snapshot weekday ridership. The 2023 snapshot weekend target is not available, because the proposed target has no weekend value. The last rolling survey year, weekday target, and weekend target come from the "Last Surveys" tab of the cost calculator and `Rolling_survey_achieved_samples.csv` (weighted ridership and achieved samples) for each operator's first row. For the operators listed in `Rolling_surveys_not_yet_in_standardized_database.csv`, the values come from that file instead, for each mode it lists (VTA's Bus and Rail are separate rows), and "na" values are marked "Missing". The last rolling survey weekend target is marked "Missing" unless the pending file gives one. Values that are not available are marked "Missing". The 2023 proposed target is per operator, so it appears on the operator's first row and is merged across its rows in the Excel output. The last rolling survey columns are per operator and mode, so they are not merged across an operator's rows; they are blank on other rows of an operator unless that row is listed in the pending file. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
 
 ```{python}
 #| label: step5-draft-table
@@ -2266,20 +2272,20 @@ def show_cost_table(option: str) -> None:
             "Operator": name,
             "Big seven": "Yes" if name in BIG_SEVEN else "",
             "Share of samples": f"{values['Share']:.1%}",
-            "Cost, low end (USD)": money(values["Low end"]),
-            "Cost, high end (USD)": money(values["High end"]),
-            f"{COST_SHARE_PAID:.0%} of cost, low end (USD)": money(COST_SHARE_PAID * values["Low end"]),
-            f"{COST_SHARE_PAID:.0%} of cost, high end (USD)": money(COST_SHARE_PAID * values["High end"]),
+            "Cost, low end": money(values["Low end"]),
+            "Cost, high end": money(values["High end"]),
+            f"{COST_SHARE_PAID:.0%} of cost, low end": money(COST_SHARE_PAID * values["Low end"]),
+            f"{COST_SHARE_PAID:.0%} of cost, high end": money(COST_SHARE_PAID * values["High end"]),
         }
         for name, values in cost_by_operator[option].items()
     ]
     total_row = {
         "Operator": "TOTAL",
         "Share of samples": f"{sum(values['Share'] for values in cost_by_operator[option].values()):.1%}",
-        "Cost, low end (USD)": money(budget["Low end"]),
-        "Cost, high end (USD)": money(budget["High end"]),
-        f"{COST_SHARE_PAID:.0%} of cost, low end (USD)": money(COST_SHARE_PAID * budget["Low end"]),
-        f"{COST_SHARE_PAID:.0%} of cost, high end (USD)": money(COST_SHARE_PAID * budget["High end"]),
+        "Cost, low end": money(budget["Low end"]),
+        "Cost, high end": money(budget["High end"]),
+        f"{COST_SHARE_PAID:.0%} of cost, low end": money(COST_SHARE_PAID * budget["Low end"]),
+        f"{COST_SHARE_PAID:.0%} of cost, high end": money(COST_SHARE_PAID * budget["High end"]),
     }
     show_table([*rows, total_row], list(rows[0].keys()))
 ```
@@ -2298,32 +2304,32 @@ show_cost_table("2-year option")
 show_cost_table("4-year option")
 ```
 
-## Operator payments
+## 20% of cost for the big seven
 
-The big seven operators pay {COST_SHARE_PAID:.0%} of their allocated cost. Other operators pay nothing.
+The big seven operators pay {COST_SHARE_PAID:.0%} of their allocated cost, shown as "20% of cost" in the Excel cost tabs. Other operators pay nothing.
 
-The table gives the budget and the amount paid by operators at the low and high end of each option's budget.
+The table gives the cost and the 20% of cost at the low and high end of each option's cost.
 
 ```{python}
 #| label: part6-scenarios
-scenario_rows = []
+cost_rows = []
 for option, budget in COST_BUDGETS.items():
-    scenario_rows.append(
+    cost_rows.append(
         {
             "Option": option,
-            "Budget, low end (USD)": money(budget["Low end"]),
-            "Budget, high end (USD)": money(budget["High end"]),
-            "Operators pay, low end (USD)": money(operator_payment(option, "Low end")),
-            "Operators pay, high end (USD)": money(operator_payment(option, "High end")),
+            "Cost, low end": money(budget["Low end"]),
+            "Cost, high end": money(budget["High end"]),
+            f"{COST_SHARE_PAID:.0%} of cost, low end": money(operator_payment(option, "Low end")),
+            f"{COST_SHARE_PAID:.0%} of cost, high end": money(operator_payment(option, "High end")),
         }
     )
 
-show_table(scenario_rows, list(scenario_rows[0].keys()))
+show_table(cost_rows, list(cost_rows[0].keys()))
 ```
 
 ## MTC annual cost check
 
-Each option's total cost is divided by its contract years (4 for the 4-year option, 2 for the 2-year option). MTC's cost is checked two ways: the full cost with no operator payments, and the full cost less what the big seven operators pay. In each case, MTC's cost is the total minus what operators pay. The check passes when MTC's annual cost at both ends of the budget is at or below the MTC annual limit.
+Each option's total cost is divided by its contract years (4 for the 4-year option, 2 for the 2-year option), giving MTC's annual cost. MTC's cost is checked two ways: MTC pays the full cost, and MTC pays the cost less the 20% of cost paid by the big seven operators. In the second case, MTC pays is the total cost minus the 20% of cost. The check passes when MTC's annual cost at both ends of the cost is at or below the MTC annual limit.
 
 ```{python}
 #| label: part6-mtc-check
@@ -2332,8 +2338,8 @@ for option, budget in COST_BUDGETS.items():
     years = CONTRACT_YEARS[option]
     for end, amount in budget.items():
         for label, operator_pays in (
-            ("Full cost, no operator payments", 0.0),
-            (f"Big seven pay {COST_SHARE_PAID:.0%}", operator_payment(option, end)),
+            ("MTC pays full cost", 0.0),
+            (f"MTC pays cost less {COST_SHARE_PAID:.0%} of cost", operator_payment(option, end)),
         ):
 
             mtc_cost = amount - operator_pays
@@ -2343,15 +2349,15 @@ for option, budget in COST_BUDGETS.items():
                     "Option": option,
                     "End": end,
                     "Case": label,
-                    "Total cost (USD)": money(amount),
-                    "Operators pay (USD)": money(operator_pays),
-                    "MTC cost (USD)": money(mtc_cost),
+                    "Cost": money(amount),
+                    f"{COST_SHARE_PAID:.0%} of cost": money(operator_pays),
+                    "MTC pays": money(mtc_cost),
                     "Contract years": years,
-                    "MTC annual cost (USD)": money(annual),
-                    "Annual limit (USD)": money(MTC_ANNUAL_LIMIT),
+                    "MTC's annual cost": money(annual),
                     "Within limit": "Yes" if annual <= MTC_ANNUAL_LIMIT else "No",
                 }
             )
+display(Markdown(f"The MTC annual limit is **{money(MTC_ANNUAL_LIMIT)}** for every row below."))
 show_table(mtc_check_rows, list(mtc_check_rows[0].keys()))
 ```
 
@@ -2361,7 +2367,7 @@ Every render writes the introduction, the draft table, and the Part 6 cost table
 
 ```{python}
 #| label: step5-excel
-from openpyxl.styles import Alignment, Border, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 EXCEL_PATH = RESULTS_DIR / "Draft_Sample_Sizes_by_Operator_and_Mode.xlsx"
@@ -2396,25 +2402,12 @@ for option in PDF_OPTIONS:
         flag_headers[(option, day, "Margin of Error")] = f"{prefix} {day.lower()} expected margin of error"
 for (option, day, flag), header in flag_headers.items():
     draft_df[header] = [row[f"{option} {day} {flag}"] for row in draft_detail_rows] + [""]
-draft_df.insert(
-    draft_df.columns.get_loc("Assumed weekend ridership") + 1,
-    "Maximum sampling rate",
-    [MAX_SAMPLING_RATE] * len(draft_detail_rows) + [""],
-)
 minimum_rate_columns = {
     (option, day): f"{option.split(' ')[0]} {day.lower()} minimum sampling rate"
     for option in CONSTRAINTS
     for day in DAY_TYPES
 }
-minimum_insert_at = draft_df.columns.get_loc("Maximum sampling rate") + 1
-for offset, ((option, day), header) in enumerate(minimum_rate_columns.items()):
-    draft_df.insert(
-        minimum_insert_at + offset,
-        header,
-        [MIN_SAMPLING_RATE[option][day]] * len(draft_detail_rows) + [""],
-    )
-draft_final_order = ["Operator", "Mode", "Assumed weekday ridership", "Assumed weekend ridership", "Maximum sampling rate"]
-draft_final_order += list(minimum_rate_columns.values())
+draft_final_order = ["Operator", "Mode", "Assumed weekday ridership", "Assumed weekend ridership"]
 for option in CONSTRAINTS:
     prefix = option.split(" ")[0]
     draft_final_order += [draft_columns[(option, day)] for day in DAY_TYPES]
@@ -2528,13 +2521,42 @@ graph_df = pd.DataFrame(graph_rows)
 graph_rate_df = pd.DataFrame(graph_rate_rows)
 HEADING_FONT_SIZES = {1: 18, 2: 16, 3: 13}
 
+draft_group_prefixes = (
+    ("4-year option", "4-year "),
+    ("2-year option", "2-year "),
+    ("2023 snapshot", "2023 snapshot "),
+    ("Last rolling survey", "Last rolling survey "),
+)
+draft_display = {}
+draft_groups = []
+for position, header in enumerate(draft_df.columns, start=1):
+    label, shown = None, header
+    if position <= 4:
+        label = "Inputs"
+    else:
+        for group_label, prefix in draft_group_prefixes:
+            if header.startswith(prefix):
+                rest = header[len(prefix):]
+                label = group_label
+                shown = "Survey year" if header == "Last rolling survey year" else rest[:1].upper() + rest[1:]
+                break
+    draft_display[header] = shown
+    if draft_groups and draft_groups[-1][0] == label:
+        draft_groups[-1][2] = position
+    else:
+        draft_groups.append([label, position, position])
+draft_group_firsts = {first for _, first, _ in draft_groups}
+
 with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
     intro_df.to_excel(writer, sheet_name="Introduction", index=False, header=False)
-    draft_df.to_excel(writer, sheet_name="Draft sample sizes - table", index=False)
+    draft_df.rename(columns=draft_display).to_excel(writer, sheet_name="Draft sample sizes - table", index=False, startrow=1)
     graph_df.to_excel(writer, sheet_name="Draft sample sizes - graphs", index=False, startcol=8)
     graph_rate_df.to_excel(writer, sheet_name="Draft sample sizes - graphs", index=False, startcol=14)
     draft_worksheet = writer.sheets["Draft sample sizes - table"]
-    draft_worksheet.freeze_panes = "C2"
+    draft_worksheet.freeze_panes = "C3"
+    for label, first, last in draft_groups:
+        if last > first:
+            draft_worksheet.merge_cells(start_row=1, start_column=first, end_row=1, end_column=last)
     header_position = {header: position for position, header in enumerate(draft_df.columns, start=1)}
     operator_level_headers = [
         column["header"] for column in draft_report_columns if column["operator_level"] or column["key"] == "Operator Display Name"
@@ -2550,9 +2572,9 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
             group_end += 1
         for header in operator_level_headers if group_end > group_start else []:
             draft_worksheet.merge_cells(
-                start_row=group_start + 2,
+                start_row=group_start + 3,
                 start_column=header_position[header],
-                end_row=group_end + 2,
+                end_row=group_end + 3,
                 end_column=header_position[header],
             )
         group_start = group_end + 1
@@ -2561,19 +2583,55 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         "Cap applied: Yes means the sample size was limited to the maximum sampling rate of ridership.",
         "Floor applied: Yes means the minimum sampling rate for that option and day type raised the sample size above the adjusted sample size.",
         "Expected margin of error: the margin of error for that option and day type's target samples, with the finite population correction.",
+        "Font colours: black font is formulas; blue font indicates assumptions or inputs.",
+        "The maximum sampling rate, the four minimum sampling rates, z, p, the margins of error, and n0 are each shown once on the Assumptions tab. The formulas in this table refer to those cells.",
     ]}).to_excel(
-        writer, sheet_name="Draft sample sizes - table", index=False, header=False, startrow=len(draft_df) + 2
+        writer, sheet_name="Draft sample sizes - table", index=False, header=False, startrow=len(draft_df) + 4
     )
     for option, frame in cost_frames.items():
         frame.to_excel(writer, sheet_name=f"Cost {option}"[:31], index=False)
 
 
     target_specs = [(option, day) for option in ("4-year option", "2-year option") for day in ("Weekday", "Weekend")]
-    n0_sheet = writer.book.create_sheet("n0 and adjustment")
     target_labels = [f"{option.split(' ')[0]} target {day.lower()}" for option, day in target_specs]
-    n0_headers = ["Operator", "Mode", "Assumed weekday ridership", "Assumed weekend ridership", "z score", "Proportion p"]
-    for label in target_labels:
-        n0_headers += [f"{label} margin of error", f"{label} n0"]
+    assumptions_sheet = writer.book.create_sheet("Assumptions", 1)
+    assumptions_sheet["A1"] = "Assumption"
+    assumptions_sheet["B1"] = "Value"
+    assumption_refs = {}
+    assumption_inputs = [
+        ("z score", Z_SCORE, "0.0000"),
+        ("Proportion p", PROPORTION, "0.00"),
+        ("Maximum sampling rate", MAX_SAMPLING_RATE, "0.0%"),
+    ]
+    assumption_inputs += [(header, MIN_SAMPLING_RATE[option][day], "0.0%") for (option, day), header in minimum_rate_columns.items()]
+    assumption_inputs += [
+        (f"{label} margin of error", solved[option][day], "0.00%") for label, (option, day) in zip(target_labels, target_specs)
+    ]
+    for row, (label, value, number_format) in enumerate(assumption_inputs, start=2):
+        assumptions_sheet.cell(row=row, column=1, value=label)
+        value_cell = assumptions_sheet.cell(row=row, column=2, value=value)
+        value_cell.number_format = number_format
+        value_cell.font = Font(color="0070C0")
+        assumption_refs[label] = f"Assumptions!$B${row}"
+    for offset, label in enumerate(target_labels):
+        row = len(assumption_inputs) + 2 + offset
+        z_ref, p_ref = assumption_refs["z score"], assumption_refs["Proportion p"]
+        moe_ref = assumption_refs[f"{label} margin of error"]
+        assumptions_sheet.cell(row=row, column=1, value=f"{label} n0")
+        assumptions_sheet.cell(row=row, column=2, value=f"={z_ref}^2*{p_ref}*(1-{p_ref})/{moe_ref}^2").number_format = "0.00"
+        assumption_refs[f"{label} n0"] = f"Assumptions!$B${row}"
+    note_row = row + 2
+    assumptions_sheet.cell(row=note_row, column=1, value="Note: n0 is the starting sample size needed to measure survey results within the target margin of error, assuming a very large ridership.")
+    assumptions_sheet.cell(row=note_row + 1, column=1, value="The smaller the margin of error, the larger n0 must be. Each operator's n0 is then reduced to fit its actual ridership (see the 'n0 and adjustment' tab).")
+    for note_cell_row in (note_row, note_row + 1):
+        assumptions_sheet.cell(row=note_cell_row, column=1).font = Font(italic=True)
+    assumptions_sheet.column_dimensions["A"].width = 44
+    assumptions_sheet.column_dimensions["B"].width = 14
+    for cell in assumptions_sheet[1]:
+        cell.font = Font(bold=True)
+
+    n0_sheet = writer.book.create_sheet("n0 and adjustment")
+    n0_headers = ["Operator", "Mode", "Assumed weekday ridership", "Assumed weekend ridership"]
     n0_headers += [f"{label} adjusted sample size" for label in target_labels]
     n0_headers += [f"{label} adjusted sampling rate" for label in target_labels]
     for column, header in enumerate(n0_headers, start=1):
@@ -2584,80 +2642,74 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         n0_sheet.cell(row=row, column=2, value=detail["Mode"])
         n0_sheet.cell(row=row, column=3, value=detail["Weekday Ridership"])
         n0_sheet.cell(row=row, column=4, value=detail["Weekend Ridership"])
-        n0_sheet.cell(row=row, column=5, value=Z_SCORE)
-        n0_sheet.cell(row=row, column=6, value=PROPORTION)
         for position, (option, day) in enumerate(target_specs):
-            moe_letter = get_column_letter(7 + 2 * position)
-            n0_letter = get_column_letter(8 + 2 * position)
-            n0_sheet.cell(row=row, column=7 + 2 * position, value=solved[option][day])
-            n0_sheet.cell(row=row, column=8 + 2 * position, value=f"=$E{row}^2*$F{row}*(1-$F{row})/{moe_letter}{row}^2")
             population = f"{'C' if day == 'Weekday' else 'D'}{row}"
-            n0 = f"{n0_letter}{row}"
+            n0 = assumption_refs[f"{target_labels[position]} n0"]
             n0_sheet.cell(
                 row=row,
-                column=15 + position,
+                column=5 + position,
                 value=f"=IF({population}<=0,0,MIN(ROUNDUP({n0}/(1+({n0}-1)/{population}),0),{population}))",
             )
-            adjusted_letter = get_column_letter(15 + position)
+            adjusted_letter = get_column_letter(5 + position)
             n0_sheet.cell(
                 row=row,
-                column=19 + position,
+                column=9 + position,
                 value=f'=IF({population}<=0,"",{adjusted_letter}{row}/{population})',
             ).number_format = "0.00%"
     for ridership_day, n0_column in (("weekday", "C"), ("weekend", "D")):
         ridership_position = header_position[f"Assumed {ridership_day} ridership"]
         for offset in range(len(draft_detail_rows)):
-            draft_worksheet.cell(row=offset + 2, column=ridership_position).value = f"='n0 and adjustment'!{n0_column}{offset + 2}"
+            draft_worksheet.cell(row=offset + 3, column=ridership_position).value = f"='n0 and adjustment'!{n0_column}{offset + 2}"
     for option, day in target_specs:
         ridership_header = f"Assumed {day.lower()} ridership"
         ridership_letter = get_column_letter(header_position[ridership_header])
         sample_header = draft_columns[(option, day)]
         sample_position = header_position[sample_header]
         sample_letter = get_column_letter(sample_position)
-        adjustment_letter = get_column_letter(15 + target_specs.index((option, day)))
-        max_rate_letter = get_column_letter(header_position["Maximum sampling rate"])
-        min_rate_letter = get_column_letter(header_position[minimum_rate_columns[(option, day)]])
+        adjustment_letter = get_column_letter(5 + target_specs.index((option, day)))
+        max_rate_ref = assumption_refs["Maximum sampling rate"]
+        min_rate_ref = assumption_refs[minimum_rate_columns[(option, day)]]
         for offset in range(len(draft_detail_rows)):
-            draft_worksheet.cell(row=offset + 2, column=sample_position).value = (
+            draft_worksheet.cell(row=offset + 3, column=sample_position).value = (
                 f"=MIN(MAX('n0 and adjustment'!{adjustment_letter}{offset + 2},"
-                f"ROUNDUP(ROUND(${min_rate_letter}{offset + 2}*{ridership_letter}{offset + 2},6),0)),"
-                f"ROUNDDOWN(${max_rate_letter}{offset + 2}*{ridership_letter}{offset + 2},0))"
+                f"ROUNDUP(ROUND({min_rate_ref}*{ridership_letter}{offset + 3},6),0)),"
+                f"ROUNDDOWN({max_rate_ref}*{ridership_letter}{offset + 3},0))"
             )
-        draft_worksheet.cell(row=len(draft_detail_rows) + 2, column=sample_position).value = (
-            f"=SUM({sample_letter}2:{sample_letter}{len(draft_detail_rows) + 1})"
+        draft_worksheet.cell(row=len(draft_detail_rows) + 3, column=sample_position).value = (
+            f"=SUM({sample_letter}3:{sample_letter}{len(draft_detail_rows) + 2})"
         )
         rate_position = header_position[f"{option.split(' ')[0]} {day.lower()} target sampling rate"]
         capped_position = header_position[flag_headers[(option, day, "Capped")]]
         floor_position = header_position[flag_headers[(option, day, "Floor Applied")]]
         margin_position = header_position[flag_headers[(option, day, "Margin of Error")]]
-        for row in range(2, len(draft_detail_rows) + 3):
+        for row in range(3, len(draft_detail_rows) + 4):
             ridership_cell = f"{ridership_letter}{row}"
             sample_cell = f"{sample_letter}{row}"
-            if row <= len(draft_detail_rows) + 1:
-                adjusted_cell = f"'n0 and adjustment'!{adjustment_letter}{row}"
+            if row <= len(draft_detail_rows) + 2:
+                adjusted_cell = f"'n0 and adjustment'!{adjustment_letter}{row - 1}"
                 draft_worksheet.cell(row=row, column=capped_position).value = (
-                    f'=IF({adjusted_cell}>ROUNDDOWN(${max_rate_letter}{row}*{ridership_cell},0),"Yes","No")'
+                    f'=IF({adjusted_cell}>ROUNDDOWN({max_rate_ref}*{ridership_cell},0),"Yes","No")'
                 )
                 draft_worksheet.cell(row=row, column=floor_position).value = (
-                    f'=IF(ROUNDUP(ROUND(${min_rate_letter}{row}*{ridership_cell},6),0)>{adjusted_cell},"Yes","No")'
+                    f'=IF(ROUNDUP(ROUND({min_rate_ref}*{ridership_cell},6),0)>{adjusted_cell},"Yes","No")'
                 )
                 draft_worksheet.cell(row=row, column=margin_position).value = (
                     f'=IF(OR({sample_cell}<=0,{ridership_cell}<=0),"",IF({sample_cell}>={ridership_cell},0,'
-                    f"{Z_SCORE:.10f}*SQRT({PROPORTION}*(1-{PROPORTION})/{sample_cell}*({ridership_cell}-{sample_cell})/({ridership_cell}-1))))"
+                    f"{assumption_refs['z score']}*SQRT({assumption_refs['Proportion p']}*(1-{assumption_refs['Proportion p']})/{sample_cell}*({ridership_cell}-{sample_cell})/({ridership_cell}-1))))"
                 )
             else:
                 draft_worksheet.cell(row=row, column=capped_position).value = None
                 draft_worksheet.cell(row=row, column=floor_position).value = None
                 draft_worksheet.cell(row=row, column=margin_position).value = None
             draft_worksheet.cell(row=row, column=rate_position).value = f'=IF({ridership_cell}=0,"",{sample_cell}/{ridership_cell})'
-    draft_last_row = len(draft_detail_rows) + 1
-    draft_total_row = len(draft_detail_rows) + 2
+    draft_last_row = len(draft_detail_rows) + 2
+    draft_total_row = len(draft_detail_rows) + 3
     first_row_by_operator = {}
     last_row_by_operator = {}
     for offset, detail in enumerate(draft_detail_rows):
         operator_name = detail["Operator Display Name"]
-        first_row_by_operator.setdefault(operator_name, offset + 2)
-        last_row_by_operator[operator_name] = offset + 2
+        first_row_by_operator.setdefault(operator_name, offset + 3)
+        last_row_by_operator[operator_name] = offset + 3
     first_rows = set(first_row_by_operator.values())
 
     def rate_formula(numerator: str, denominator: str) -> str:
@@ -2681,16 +2733,16 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         rate_position = header_position[rate_header]
         numerator_letter = get_column_letter(header_position[numerator_header])
         denominator_letter = get_column_letter(header_position[denominator_header])
-        for row in range(2, draft_last_row + 1):
-            has_rolling_values = row in first_rows or draft_detail_rows[row - 2]["Rolling From Pending File"]
+        for row in range(3, draft_last_row + 1):
+            has_rolling_values = row in first_rows or draft_detail_rows[row - 3]["Rolling From Pending File"]
             if rolling and not has_rolling_values:
                 continue
             draft_worksheet.cell(row=row, column=rate_position).value = rate_formula(
                 f"{numerator_letter}{row}", f"{denominator_letter}{row}"
             )
         draft_worksheet.cell(row=draft_total_row, column=rate_position).value = total_rate_formula(
-            f"{numerator_letter}2:{numerator_letter}{draft_last_row}",
-            f"{denominator_letter}2:{denominator_letter}{draft_last_row}",
+            f"{numerator_letter}3:{numerator_letter}{draft_last_row}",
+            f"{denominator_letter}3:{denominator_letter}{draft_last_row}",
         )
     proposed_letter = get_column_letter(header_position["2023 snapshot weekday target samples"])
     weekday_snapshot_letter = get_column_letter(header_position["2023 snapshot weekday ridership"])
@@ -2702,25 +2754,32 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
             f'=IF(OR(NOT(ISNUMBER({proposed_letter}{first_row})),{operator_ridership}=0),"Missing",'
             f"{proposed_letter}{first_row}/{operator_ridership})"
         )
-    for cell in n0_sheet[1]:
-        cell.font = Font(bold=True)
+    n0_section_fills = {"Inputs": "E7E6E6", "4-year": "31859C", "2-year": "B7DEE8"}
+    n0_thin = Side(style="thin", color="D9D9D9")
+    for position, header in enumerate(n0_headers, start=1):
+        header_cell = n0_sheet.cell(row=1, column=position)
+        header_cell.font = Font(bold=True)
+        header_cell.alignment = Alignment(wrap_text=True, vertical="top")
+        header_cell.border = Border(left=n0_thin, right=n0_thin, top=n0_thin, bottom=n0_thin)
+        section = "Inputs" if position <= 4 else ("4-year" if "4-year" in header else "2-year")
+        header_cell.fill = PatternFill(fill_type="solid", start_color=n0_section_fills[section], end_color=n0_section_fills[section])
+    n0_sheet.row_dimensions[1].height = 72
     for row in n0_sheet.iter_rows():
         for cell in row:
             if cell.value is not None:
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
     for row in range(2, len(draft_detail_rows) + 2):
-        n0_sheet.cell(row=row, column=5).number_format = "0.000000"
-        n0_sheet.cell(row=row, column=6).number_format = "0.00"
+        for column in (5, 6, 7, 8):
+            n0_sheet.cell(row=row, column=column).number_format = "#,##0"
         for column in (3, 4):
             n0_sheet.cell(row=row, column=column).number_format = "#,##0"
-        for column in (7, 9, 11, 13):
+        for column in (9, 10, 11, 12):
             n0_sheet.cell(row=row, column=column).number_format = "0.00%"
-        for column in (8, 10, 12, 14):
-            n0_sheet.cell(row=row, column=column).number_format = "0.00"
     for column in range(1, len(n0_headers) + 1):
         n0_sheet.column_dimensions[get_column_letter(column)].width = 12
+    writer.book.move_sheet(assumptions_sheet, offset=len(writer.book.sheetnames) - 1 - writer.book.sheetnames.index("Assumptions"))
     for row in range(1, len(draft_detail_rows) + 2):
-        for column in (1, 2, 3, 4, 5, 6, 7, 9, 11, 13):
+        for column in (1, 2, 3, 4):
             cell = n0_sheet.cell(row=row, column=column)
             cell.font = Font(bold=bool(cell.font.b), color="0070C0")
 
@@ -2732,33 +2791,41 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
     ):
         worksheet = writer.sheets[sheet_name]
         if sheet_name == "Introduction":
+            for row in range(1, worksheet.max_row + 1):
+                worksheet.cell(row=row, column=1).alignment = Alignment(wrap_text=True, vertical="top")
             for row, level in intro_heading_levels.items():
                 worksheet.cell(row=row, column=1).font = Font(bold=True, size=HEADING_FONT_SIZES.get(level, 11))
         else:
-            for cell in worksheet[1]:
+            for cell in [*worksheet[1], *(worksheet[2] if sheet_name == "Draft sample sizes - table" else [])]:
                 cell.font = Font(bold=True)
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
                 cell.border = Border()
         for index, column in enumerate(frame.columns, start=1):
             worksheet.column_dimensions[get_column_letter(index)].width = 10
         if sheet_name == "Draft sample sizes - table":
-            for row in range(2, len(frame) + 2):
-                worksheet.cell(row=row, column=header_position["Maximum sampling rate"]).number_format = "0%"
-                for header in [*minimum_rate_columns.values(), *[flag_headers[(option, day, "Margin of Error")] for option in PDF_OPTIONS for day in DAY_TYPES]]:
-                    worksheet.cell(row=row, column=header_position[header]).number_format = "0.00%"
-            for header in rate_headers:
-                for row in range(2, len(frame) + 2):
+            pct_headers = [
+                *[flag_headers[(option, day, "Margin of Error")] for option in PDF_OPTIONS for day in DAY_TYPES],
+                *rate_headers,
+            ]
+            count_headers = [
+                header for header in draft_df.columns
+                if ("ridership" in header or "samples" in header) and "rate" not in header
+            ]
+            for row in range(3, len(frame) + 3):
+                for header in pct_headers:
                     worksheet.cell(row=row, column=header_position[header]).number_format = "0.0%"
+                for header in count_headers:
+                    worksheet.cell(row=row, column=header_position[header]).number_format = "#,##0"
         if sheet_name == "Draft sample sizes - table":
             section_fills = {
                 1: "E7E6E6",
-                2: "BDD7EE",
-                3: "FFC7CE",
-                4: "C6E0B4",
-                5: "DDD0EE",
+                2: "31859C",
+                3: "B7DEE8",
+                4: "B3A2C7",
+                5: "E6E0EC",
             }
             for position, header in enumerate(frame.columns, start=1):
-                if position <= 7 or header.endswith("minimum sampling rate"):
+                if position <= 4:
                     section = 1
                 elif header.startswith("4-year"):
                     section = 2
@@ -2771,7 +2838,19 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
                 else:
                     continue
                 fill = PatternFill(fill_type="solid", start_color=section_fills[section], end_color=section_fills[section])
-                worksheet.cell(row=1, column=position).fill = fill
+                worksheet.cell(row=2, column=position).fill = fill
+                if position in draft_group_firsts:
+                    worksheet.cell(row=1, column=position).fill = fill
+            for label, first, last in draft_groups:
+                group_cell = worksheet.cell(row=1, column=first)
+                group_cell.value = label
+                group_cell.font = Font(bold=True)
+                group_cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            thin = Side(style="thin", color="D9D9D9")
+            for row in worksheet.iter_rows(min_row=1, max_row=2, max_col=worksheet.max_column):
+                for cell in row:
+                    cell.border = Border(left=thin, right=thin, top=thin, bottom=thin)
+            worksheet.row_dimensions[2].height = 72
         if sheet_name.startswith("Cost "):
             worksheet.column_dimensions["A"].width = max(len(str(name)) for name in frame["Operator"]) + 2
             for position, header in enumerate(frame.columns, start=1):
@@ -2799,10 +2878,14 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
 
     graph_worksheet = writer.sheets["Draft sample sizes - graphs"]
     graph_last_row = len(graph_df) + 1
-    graph_worksheet["A1"] = "Select operator"
+    graph_worksheet["A1"] = "Please use the drop down list in the cell on the right to select an operator"
     graph_worksheet["A1"].font = Font(bold=True)
+    graph_worksheet["A1"].alignment = Alignment(wrap_text=True, vertical="center")
+    graph_worksheet.column_dimensions["A"].width = 40
+    graph_worksheet.row_dimensions[1].height = 48
     graph_worksheet["B1"] = graph_df["Operator"].iloc[0]
-    graph_worksheet["B1"].fill = PatternFill(fill_type="solid", start_color="FFF2CC", end_color="FFF2CC")
+    graph_worksheet["B1"].fill = PatternFill(fill_type="solid", start_color="FFC7CE", end_color="FFC7CE")
+    graph_worksheet["B1"].alignment = Alignment(horizontal="center", vertical="center")
     operator_dropdown = DataValidation(type="list", formula1=f"=$I$2:$I${graph_last_row}", allow_blank=False)
     graph_worksheet.add_data_validation(operator_dropdown)
     operator_dropdown.add("B1")
@@ -2824,18 +2907,22 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
             column=5,
             value=f'=IFERROR(INDEX(${source_letter}$2:${source_letter}${graph_last_row},MATCH($B$1,$O$2:$O${graph_last_row},0)),"Missing")',
         )
-        rate_cell.number_format = "0.00%"
+        rate_cell.number_format = "0.0%"
     for row in range(2, graph_last_row + 1):
         for column in range(16, 20):
-            graph_worksheet.cell(row=row, column=column).number_format = "0.00%"
+            graph_worksheet.cell(row=row, column=column).number_format = "0.0%"
+        for column in range(10, 14):
+            graph_worksheet.cell(row=row, column=column).number_format = "#,##0"
+    for helper_row in range(3, 3 + len(graph_columns)):
+        graph_worksheet.cell(row=helper_row, column=2).number_format = "#,##0"
 
     from openpyxl.chart.marker import DataPoint
     from openpyxl.chart.shapes import GraphicalProperties
 
-    # Bar colours by option/source: 4-year blue, 2-year red, 2023 snapshot green, last rolling purple.
-    BAR_COLORS = ["4472C4", "C00000", "70AD47", "7030A0"]
+    # Bar colours match the draft table group header fills: 4-year, 2-year, 2023 snapshot, last rolling.
+    BAR_COLORS = ["31859C", "B7DEE8", "B3A2C7", "E6E0EC"]
 
-    def make_operator_bar_chart(title_text, y_title, value_column, label_column, number_format=None):
+    def make_operator_bar_chart(title_text, y_title, value_column, label_column, number_format=None, label_number_format=None):
         chart = BarChart()
         chart.type = "col"
         title_font = CharacterProperties(sz=1400, b=True)
@@ -2857,6 +2944,8 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         chart.series[0].dLbls.showCatName = False
         chart.series[0].dLbls.showLegendKey = False
         chart.series[0].dLbls.showPercent = False
+        if label_number_format:
+            chart.series[0].dLbls.numFmt = label_number_format
         chart.set_categories(Reference(graph_worksheet, min_col=label_column, min_row=3, max_row=6))
         for index, color in enumerate(BAR_COLORS):
             chart.series[0].dPt.append(DataPoint(idx=index, spPr=GraphicalProperties(solidFill=color)))
@@ -2865,10 +2954,10 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         return chart
 
     graph_worksheet.add_chart(
-        make_operator_bar_chart("Weekday sampling rate for the selected operator", "Sampling rate", 5, 4, "0%"), "A9"
+        make_operator_bar_chart("Weekday sampling rate for the selected operator", "Sampling rate", 5, 4, "0.0%"), "A9"
     )
     graph_worksheet.add_chart(
-        make_operator_bar_chart("Weekday target samples for the selected operator", "Target samples", 2, 1), "A29"
+        make_operator_bar_chart("Weekday target samples for the selected operator", "Target samples", 2, 1, label_number_format="#,##0"), "A29"
     )
     graph_worksheet.column_dimensions["A"].width = 42
     graph_worksheet.column_dimensions["B"].width = 16
@@ -2880,14 +2969,14 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         graph_worksheet.column_dimensions[letter].width = 22
     formula_positions = set()
     for position in range(1, draft_worksheet.max_column + 1):
-        values = [draft_worksheet.cell(row=row, column=position).value for row in range(2, len(draft_detail_rows) + 2)]
+        values = [draft_worksheet.cell(row=row, column=position).value for row in range(3, len(draft_detail_rows) + 3)]
         present = [value for value in values if value not in (None, "")]
         if present and all(str(value).startswith("=") for value in present):
             formula_positions.add(position)
     for position in range(1, draft_worksheet.max_column + 1):
         if position in formula_positions:
             continue
-        for row in range(1, len(draft_detail_rows) + 3):
+        for row in range(2, len(draft_detail_rows) + 4):
             cell = draft_worksheet.cell(row=row, column=position)
             cell.font = Font(bold=bool(cell.font.b), color="0070C0")
 display(Markdown(f"Excel output written to `results/{EXCEL_PATH.name}`."))
