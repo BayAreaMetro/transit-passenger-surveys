@@ -5,7 +5,7 @@ format:
   html:
     toc: true
     code-fold: true
-jupyter: python3
+jupyter: tps-for-tm-qmd
 execute:
   echo: true
   warning: false
@@ -31,7 +31,7 @@ The draft sample size targets are calculated under these constraints (the starti
 - **4-year option:** the number of weekday samples must not exceed 42,000, and the number of weekday + weekend samples must not exceed 48,000.
 - **2-year option:** the number of weekday samples must not exceed 16,000, and the number of weekday + weekend samples must not exceed 19,000.
 
-Based on these constraints, the sample size calculation solves for the margin of error (MOE) that meets them, for weekday and weekend. It also keeps the sampling rate (sample size divided by ridership) for every operator and mode at or below 20%; a sample size that would be over that is capped. Each option also sets a minimum sampling rate (a floor) for weekday and for weekend, which raises every operator's final sample to at least that share of its ridership, within the limits above. The largest floors that fit are solved in the appendix. Parts 1 to 4 prepare the data, calculate sample sizes for set margins of error, and solve for the margins of error; Part 5 is the draft table.
+Based on these constraints, the sample size calculation solves for the margin of error (MOE) that meets them, for weekday and weekend. It also keeps the sampling rate (sample size divided by ridership) for every operator and mode at or below the maximum sampling rate set in the settings for Parts 2 to 4; a sample size that would be over that is capped. Each option also sets a minimum sampling rate (a floor) for weekday and for weekend, which raises every operator's final sample to at least that share of its ridership, within the limits above. The largest floors that fit are solved in the appendix. Parts 1 to 4 prepare the data, calculate sample sizes for set margins of error, and solve for the margins of error; Part 5 is the draft table.
 
 **Rationale for Sample Size Targets and Cost Assumptions**
 
@@ -50,9 +50,9 @@ This analysis uses 7 input files:
 | `Snapshot_2023_by_operator_and_mode.csv` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Snapshot Sample Rates |
 | `Snapshot_2023_proposed_targets.csv` | https://mtc.ca.gov/digital-library/5093404-2023-2024-snapshot-survey-sampling-plan (stored in `INPUT_DIR`) |
 | `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, first sheet | `INPUT_DIR` (`input_SampleSizeCalcs`), used to split Dumbarton Express from AC Transit |
-| `Rolling_survey_achieved_samples.csv` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates (stored in `INPUT_DIR`), used in Part 5 and the Draft sample sizes - table tab |
-| `Rolling_surveys_not_yet_in_standardized_database.csv` | `INPUT_DIR` (`input_SampleSizeCalcs`), used in the Draft sample sizes - table tab. Its survey year, weekday and weekend ridership, targets, and achieved samples override the other rolling values for the operator and mode it lists. A `Systemwide` mode row applies to the operator's first row (the sum of its bus and rail) |
-| `Cost Calculator_New_Snapshot.xlsx`, sheet `Last Surveys` | `E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026\Snapshot_Cost_Time_Estimates` | Last rolling survey year, weekday target, and approximate previous survey year ridership for each operator, used in the Draft sample sizes - table tab |
+| `Rolling_survey_achieved_samples.xlsx` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates (stored in `INPUT_DIR`), used in Part 5 and the Draft sample sizes - table tab |
+| `Rolling_surveys_not_yet_in_standardized_database.csv` | `INPUT_DIR` (`input_SampleSizeCalcs`), used in the Draft sample sizes - table tab. Its survey year, weekday and weekend ridership, targets, and achieved samples override the other rolling values for the operator and mode it lists |
+| `Cost Calculator_New_Snapshot.xlsx`, sheet `Last Surveys` | `E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026\Snapshot_Cost_Time_Estimates` | Last rolling survey year, Sample Size rate, and approximate previous survey year ridership for each operator, used in the Draft sample sizes - table tab. Muni is skipped because it paid for its 2024 survey itself; its values come from `Muni_2017_target_from_report.csv` instead |
 
 `Ridership_of_operators_not_in_NTD.csv`:
 
@@ -81,10 +81,10 @@ The values below are the ones a user is expected to change. Each is a number in 
 
 | Setting | Part | Where it is set | Starting value | What it does |
 | --- | --- | --- | --- | --- |
-| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, `Rolling_survey_achieved_samples.csv`, `Rolling_surveys_not_yet_in_standardized_database.csv`, `operator_name_mapping.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the AC Transit OD report route table used to split Dumbarton from AC Transit, the rolling sample rates used in Part 5, and the pending rolling survey values used in the Draft sample sizes - table tab. Replace the files keeping the same sheet and column names, or change the paths. || `operator_name_mapping.csv` | 1 | `OPERATOR_MAPPING_PATH` in the Part 1 "Setup" code cell (folded), in the Box folder `input_SampleSizeCalcs` | One row per operator. Columns are described below the table | Matches operator names between the input files, and sets the clean operator names shown in tables and the Excel output. Add a row when a new operator name does not match; the render stops with a message if an operator has no display name. |
+| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, `Rolling_survey_achieved_samples.xlsx`, `Rolling_surveys_not_yet_in_standardized_database.csv`, `operator_name_mapping.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the AC Transit OD report route table used to split Dumbarton from AC Transit, the rolling sample rates used in Part 5, and the pending rolling survey values used in the Draft sample sizes - table tab. Replace the files keeping the same sheet and column names, or change the paths. || `operator_name_mapping.csv` | 1 | `OPERATOR_MAPPING_PATH` in the Part 1 "Setup" code cell (folded), in the Box folder `input_SampleSizeCalcs` | One row per operator. Columns are described below the table | Matches operator names between the input files, and sets the clean operator names shown in tables and the Excel output. Add a row when a new operator name does not match; the render stops with a message if an operator has no display name. |
 | `CONFIDENCE_LEVEL` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.95 | Confidence level, as a number between 0 and 1. |
 | `PROPORTION` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.5 | Expected proportion. 0.5 is the most conservative and gives the largest sample. |
-| `MAX_SAMPLING_RATE` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.20 | Cap on sample size as a share of ridership. A sample size over the cap is reduced to the cap, rounded down. |
+| `MAX_SAMPLING_RATE` | 2, 3, 4 | "Settings for Parts 2 to 4" | Set in the settings cell (not repeated here) | Cap on sample size as a share of ridership. A sample size over the cap is reduced to the cap, rounded down. |
 | `USER_MARGINS_OF_ERROR` | 3 | "Margins of error for the 4-year and 2-year options" | 4-year: 0.02 weekday, 0.06 weekend. 2-year: 0.04 weekday, 0.08 weekend | The margin of error for each option and day type. |
 | Sample size limits (four numbers) | 4 | "Sample size limits" | 4-year: 42,000 weekday, 48,000 weekday + weekend. 2-year: 16,000 weekday, 19,000 weekday + weekend | The most samples allowed in total. Part 4 solves for the margins of error that fit. |
 | `MOE_STEP`, `MAX_MOE` | 4 | Part 4, setup code cell (folded) | 0.0001, 0.5 | Advanced. The precision (0.01 percentage point) and upper bound of the margin of error search. |
@@ -143,8 +143,9 @@ SNAPSHOT_PATH = INPUT_DIR / "Snapshot_2023_by_operator_and_mode.csv"
 NON_NTD_PATH = INPUT_DIR / "Ridership_of_operators_not_in_NTD.csv"
 PLAN_TARGETS_PATH = INPUT_DIR / "Snapshot_2023_proposed_targets.csv"
 DUMBARTON_SPLIT_PATH = INPUT_DIR / "Table 8 of AC Transit OD Report Final 6.10.26.xlsx"
-ROLLING_PATH = INPUT_DIR / "Rolling_survey_achieved_samples.csv"
+ROLLING_PATH = INPUT_DIR / "Rolling_survey_achieved_samples.xlsx"
 PENDING_ROLLING_PATH = INPUT_DIR / "Rolling_surveys_not_yet_in_standardized_database.csv"
+MUNI_2017_TARGET_PATH = INPUT_DIR / "Muni_2017_target_from_report.csv"
 LAST_SURVEYS_PATH = Path(
     r"E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026"
     r"\Snapshot_Cost_Time_Estimates\Cost Calculator_New_Snapshot.xlsx"
@@ -426,16 +427,54 @@ show_table(ntd, ["Agency", "NTD ID", "NTD Monthly UPT excl. DR and VP (June 2026
 
 ## Rolling survey sample rates
 
-The rolling file gives, for each operator, the most recent survey's achieved weekday and weekend samples and the weighted ridership they represent. The sampling rate is calculated as achieved sample divided by weighted ridership, and is blank where either value is missing or the weighted ridership is zero. The Grand Total row is dropped. Source: `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates. The enriched copy is written to `processed_data` and used in Part 5.
+The rolling file (`Rolling_survey_achieved_samples.xlsx`) gives, for each operator and mode, the most recent survey's achieved weekday and weekend samples and the weighted ridership they represent. The sampling rate is calculated as achieved sample divided by weighted ridership, and is blank where either value is missing or the weighted ridership is zero. Rows are summed within each operator and mode: express bus counts as Bus, light, heavy, and commuter rail count as Rail, and Bus, Rail, and Ferry stay separate. Source: `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates. The enriched copy is written to `processed_data` and used in Part 5.
 
 ```{python}
 #| label: rolling-rates
-with ROLLING_PATH.open(encoding="utf-8-sig", newline="") as input_file:
-    rolling_raw = [
-        row
-        for row in csv.DictReader(input_file)
-        if row["Canonical Operator"].strip() and row["Canonical Operator"].strip().lower() != "grand total"
-    ]
+from openpyxl import load_workbook
+
+
+def add_optional(total: float | None, value: float | None) -> float | None:
+    """Add a value to a running total, keeping None only when both are missing."""
+    if value is None:
+        return total
+    return value if total is None else total + value
+
+
+rolling_groups = {}
+current_operator = None
+current_year = None
+rolling_sheet = load_workbook(ROLLING_PATH, read_only=True, data_only=True).worksheets[0]
+for operator_cell, survey_tech, survey_year, weekday_achieved, weekend_achieved, weekday_weighted, weekend_weighted in rolling_sheet.iter_rows(min_row=2, max_col=7, values_only=True):
+    if not survey_tech:
+        continue
+    # The operator and survey year appear only on an operator's first row.
+    if operator_cell:
+        current_operator = str(operator_cell).strip()
+        current_year = int(survey_year)
+    # Express bus is counted as Bus, and light, heavy, and commuter rail as Rail. Ferry stays separate.
+    mode = three_mode(str(survey_tech))
+    group = rolling_groups.setdefault(
+        (current_operator, mode),
+        {
+            "Canonical Operator": current_operator,
+            "Mode": mode,
+            "Survey Year": current_year,
+            "WEEKDAY achieved sample": None,
+            "WEEKEND achieved sample": None,
+            "WEEKDAY weighted": None,
+            "WEEKEND weighted": None,
+        },
+    )
+    group["WEEKDAY achieved sample"] = add_optional(group["WEEKDAY achieved sample"], weekday_achieved)
+    group["WEEKEND achieved sample"] = add_optional(group["WEEKEND achieved sample"], weekend_achieved)
+    group["WEEKDAY weighted"] = add_optional(group["WEEKDAY weighted"], weekday_weighted)
+    group["WEEKEND weighted"] = add_optional(group["WEEKEND weighted"], weekend_weighted)
+
+
+def rounded_or_none(value: float | None) -> int | None:
+    return None if value is None else round(value)
+
 
 
 def sampling_rate(achieved: int | None, weighted: int | None) -> float | None:
@@ -446,17 +485,17 @@ def sampling_rate(achieved: int | None, weighted: int | None) -> float | None:
 
 
 rolling = []
-for raw_row in rolling_raw:
-    operator_name = raw_row["Canonical Operator"].strip()
-    weekday_achieved = parse_count(raw_row["WEEKDAY achieved sample"])
-    weekend_achieved = parse_count(raw_row["WEEKEND achieved sample"])
-    weekday_weighted = parse_count(raw_row["WEEKDAY weighted"])
-    weekend_weighted = parse_count(raw_row["WEEKEND weighted"])
+for group in rolling_groups.values():
+    weekday_achieved = rounded_or_none(group["WEEKDAY achieved sample"])
+    weekend_achieved = rounded_or_none(group["WEEKEND achieved sample"])
+    weekday_weighted = rounded_or_none(group["WEEKDAY weighted"])
+    weekend_weighted = rounded_or_none(group["WEEKEND weighted"])
     rolling.append(
         {
-            "Canonical Operator": operator_name,
-            "Operator Display Name": OPERATOR_DISPLAY_NAMES.get(normalize_name(operator_name), ""),
-            "Survey Year": int(raw_row["Survey Year"]),
+            "Canonical Operator": group["Canonical Operator"],
+            "Operator Display Name": OPERATOR_DISPLAY_NAMES.get(normalize_name(group["Canonical Operator"]), ""),
+            "Mode": group["Mode"],
+            "Survey Year": group["Survey Year"],
             "WEEKDAY achieved sample": weekday_achieved,
             "WEEKEND achieved sample": weekend_achieved,
             "WEEKDAY weighted": weekday_weighted,
@@ -817,7 +856,7 @@ rounded up to a whole number and capped at $N$. Assumptions, with the starting v
 - $p$ = 0.5, the most conservative proportion.
 - The population $N$ is the estimated average weekday (or weekend) UPT for the operator and mode from Part 1.
 - An operator and mode with no ridership for a day type needs no sample (0).
-- The sampling rate (sample size divided by ridership $N$) is capped at `MAX_SAMPLING_RATE`, set to 20% to start. Where the sample size after the finite population adjustment is over the cap, the final sample size is $\lfloor \text{cap} \times N \rfloor$, rounded down so the rate never exceeds the cap.
+- The sampling rate (sample size divided by ridership $N$) is capped at `MAX_SAMPLING_RATE`, which is set in the settings cell below. Where the sample size after the finite population adjustment is over the cap, the final sample size is $\lfloor \text{cap} \times N \rfloor$, rounded down so the rate never exceeds the cap.
 - The sampling rate is also floored at `MIN_SAMPLING_RATE` for each option and day type, applied in Parts 3 and 4 and in the Excel draft. Where the final sample size is below $\lceil \text{floor} \times N \rceil$, it is raised to that value, and the cap still applies afterwards.
 
 ## Settings for Parts 2 to 4
@@ -826,7 +865,7 @@ These three settings apply to Parts 2, 3, and 4. Edit the numbers in the next ce
 
 - `CONFIDENCE_LEVEL`: a number between 0 and 1, such as 0.90 or 0.95. A higher level needs a larger sample.
 - `PROPORTION`: the expected proportion, between 0 and 1. Keep 0.5 unless you have a reason to expect otherwise, because 0.5 gives the largest sample.
-- `MAX_SAMPLING_RATE`: the most that may be sampled, as a share of ridership, such as 0.20 for 20%. Where the sample size is over the cap, the final sample size is the cap times ridership, rounded down.
+- `MAX_SAMPLING_RATE`: the most that may be sampled, as a share of ridership, written as a decimal between 0 and 1. Where the sample size is over the cap, the final sample size is the cap times ridership, rounded down.
 - `MIN_SAMPLING_RATE`: the least that is sampled for each option and day type, as a share of ridership, set separately for the 4-year and 2-year options and for weekday and weekend. In Parts 3 and 4, the final sample size is raised to this floor when it is below it, then limited by the cap. The floors are set to the largest values that still meet the option limits (see the appendix).
 
 ```{python}
@@ -835,7 +874,7 @@ These three settings apply to Parts 2, 3, and 4. Edit the numbers in the next ce
 # Edit these three settings; they apply to Parts 2, 3, and 4.
 CONFIDENCE_LEVEL = 0.95
 PROPORTION = 0.5
-MAX_SAMPLING_RATE = 0.20
+MAX_SAMPLING_RATE = 0.10
 
 assert 0 < CONFIDENCE_LEVEL < 1, "CONFIDENCE_LEVEL must be between 0 and 1"
 assert 0 < PROPORTION < 1, "PROPORTION must be between 0 and 1"
@@ -1688,7 +1727,7 @@ display(Markdown(approach_text))
 
 The draft sample size for each operator and mode, from the Part 4 results: weekday and weekend for the 4-year option, and weekday and weekend for the 2-year option. Each option and day type has one target column. A sample size marked † was capped at the maximum sampling rate, so the margin of error achieved for that operator and mode is higher than the margin of error solved in Part 4; these cases are listed with their achieved margin of error below the table. Rows are the same, in the same order, as the Part 1 main output, and the total row adds up all operators and modes. The table is saved to `results/draft_sample_size_by_operator_and_mode.csv`. Every render also writes this table, with the introduction and the Part 6 cost tables, to `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx` (see the Excel output section at the end).
 
-The table has the assumed weekday and weekend ridership, then the 4-year option and 2-year option columns, each in this order: target samples (weekday, weekend), target sampling rate (weekday, weekend), cap applied (weekday, weekend), floor applied (weekday, weekend), and expected margin of error (weekday, weekend). The maximum sampling rate and the four minimum sampling rates (4-year and 2-year, weekday and weekend) are the same for every operator and mode, so the Excel table does not repeat them in each row; they are shown once on the Assumptions tab, and the table's formulas refer to those cells. Then come the 2023 snapshot columns, in this order: weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). Last come the last rolling survey columns, in this order: year, weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). The 2023 snapshot weekday target is the proposed target, and its sampling rate is that target divided by the operator's total 2023 snapshot weekday ridership. The 2023 snapshot weekend target is not available, because the proposed target has no weekend value. The last rolling survey year, weekday target, and weekend target come from the "Last Surveys" tab of the cost calculator and `Rolling_survey_achieved_samples.csv` (weighted ridership and achieved samples) for each operator's first row. For the operators listed in `Rolling_surveys_not_yet_in_standardized_database.csv`, the values come from that file instead, for each mode it lists (VTA's Bus and Rail are separate rows), and "na" values are marked "Missing". The last rolling survey weekend target is marked "Missing" unless the pending file gives one. Values that are not available are marked "Missing". The 2023 proposed target is per operator, so it appears on the operator's first row and is merged across its rows in the Excel output. The last rolling survey columns are per operator and mode, so they are not merged across an operator's rows; they are blank on other rows of an operator unless that row is listed in the pending file. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
+The table has the assumed weekday and weekend ridership, then the 4-year option and 2-year option columns, each in this order: target samples (weekday, weekend), target sampling rate (weekday, weekend), cap applied (weekday, weekend), floor applied (weekday, weekend), and expected margin of error (weekday, weekend). The maximum sampling rate and the four minimum sampling rates (4-year and 2-year, weekday and weekend) are the same for every operator and mode, so the Excel table does not repeat them in each row; they are shown once on the Assumptions tab, and the table's formulas refer to those cells. Then come the 2023 snapshot columns, in this order: weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). Last come the last rolling survey columns, in this order: year, weighted ridership (weekday, weekend), target samples (weekday, weekend), target sampling rate (weekday, weekend), achieved samples (weekday, weekend), and achieved sampling rate (weekday, weekend). The 2023 snapshot weekday target is the proposed target, and its sampling rate is that target divided by the operator's total 2023 snapshot weekday ridership. The 2023 snapshot weekend target is not available, because the proposed target has no weekend value. The last rolling survey year comes from the "Last Surveys" tab of the cost calculator, and the weekday target is that tab's Sample Size rate multiplied by the weekday weighted ridership in `Rolling_survey_achieved_samples.xlsx`, for each operator and mode. The weekend target is not calculated, and the weighted ridership and achieved samples come from `Rolling_survey_achieved_samples.xlsx`, summed by operator and mode. For the operators listed in `Rolling_surveys_not_yet_in_standardized_database.csv`, the values come from that file instead, for each mode it lists (VTA's Bus and Rail are separate rows), and "na" values are marked "Missing". Muni is a special case. Muni paid for its 2024 survey itself, so the 2024 values in the Last Surveys tab are not used. Muni's last rolling survey year and weekday target come from the 2017 MTC-Muni survey in `Muni_2017_target_from_report.csv`. Each mode's weekday target rate (5.5% for Bus and Rail) is multiplied by that mode's 2017 weekday weighted ridership in `Rolling_survey_achieved_samples.xlsx`. Its weighted ridership and achieved samples also come from the 2017 survey in that workbook. The last rolling survey weekend target is marked "Missing" unless the pending file gives one. Values that are not available are marked "Missing". The 2023 proposed target is per operator, so it is merged across the operator's rows in the Excel output. The operator name appears on every row. The last rolling survey columns are per operator and mode, so each mode row has its own values and they are not merged across an operator's rows; a row listed in the pending file uses the pending values. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
 
 ```{python}
 #| label: step5-draft-table
@@ -1819,15 +1858,17 @@ for values in last_surveys_rows[1:]:
     if not isinstance(values[last_survey_column["Year"]], (int, float)):
         break
     survey_name = str(values[last_survey_column["Survey"]]).strip()
+    # Muni paid for its 2024 survey, so its values come from the 2017 MTC-Muni survey instead.
+    if survey_name == "Muni":
+        continue
     display_name = OPERATOR_DISPLAY_NAMES[LAST_SURVEY_CANONICAL_BY_NAME[survey_name]]
     assert display_name not in last_survey_by_display_name, f"Duplicate Last Surveys row for {display_name}"
     last_survey_by_display_name[display_name] = {
         "Year": int(values[last_survey_column["Year"]]),
-        "Weekday Target": round(values[last_survey_column["Targets"]]),
-        "Weekday Ridership": int(values[last_survey_column["Approximate Previous Survey Year Ridership"]]),
+        "Sampling Rate": float(values[last_survey_column["Sample Size"]]),
     }
 
-rolling_by_key = {normalize_name(rolling_row["Canonical Operator"]): rolling_row for rolling_row in rolling}
+rolling_by_key = {(normalize_name(rolling_row["Canonical Operator"]), rolling_row["Mode"]): rolling_row for rolling_row in rolling}
 
 # Operators in the pending file override the Rolling CSV and Last Surveys values for the modes they list. "na" means missing.
 def parse_pending_number(text: str):
@@ -1855,6 +1896,25 @@ for pending_row in pending_rows:
         "Weekday Achieved Samples": parse_pending_number(pending_row["Last rolling survey weekday achieved samples"]),
         "Weekend Achieved Samples": parse_pending_number(pending_row["Last rolling survey weekend achieved samples"]),
     }
+
+
+def parse_percent(text: str) -> float:
+    return float(text.strip().rstrip("%")) / 100
+
+
+with MUNI_2017_TARGET_PATH.open(encoding="utf-8-sig", newline="") as muni_target_file:
+    muni_target_rows = list(csv.DictReader(muni_target_file))
+fixed_rolling_targets_by_display_and_mode = {}
+for muni_target_row in muni_target_rows:
+    if not muni_target_row["Operator"].strip():
+        continue
+    target_name = pending_display_names.get(muni_target_row["Operator"].strip().lower())
+    assert target_name is not None, f"Muni target operator not in OPERATOR_DISPLAY_NAMES: {muni_target_row['Operator']}"
+    fixed_rolling_targets_by_display_and_mode[(target_name, muni_target_row["Mode"].strip())] = {
+        "Year": int(muni_target_row["Survey year"]),
+        "Weekday Target Rate": parse_percent(muni_target_row["Last rolling survey weekday target percent"]),
+    }
+
 operators_with_rows = set()
 for detail in draft_detail_rows:
     operator_key = normalize_name(detail["Operator Key"])
@@ -1877,11 +1937,9 @@ for detail in draft_detail_rows:
         detail["Snapshot Weekend Samples"], snapshot_weekend_ridership
     )
 
-    rolling_row = rolling_by_key.get(operator_key) if is_first_row else None
-    last_survey = last_survey_by_display_name.get(detail["Operator Display Name"]) if is_first_row else None
+    rolling_row = rolling_by_key.get((operator_key, detail["Mode"]))
+    last_survey = last_survey_by_display_name.get(detail["Operator Display Name"])
     pending = pending_by_display_and_mode.get((detail["Operator Display Name"], detail["Mode"]))
-    if pending is None and is_first_row:
-        pending = pending_by_display_and_mode.get((detail["Operator Display Name"], "Systemwide"))
     detail["Rolling From Pending File"] = pending is not None
     if pending is not None:
         detail["Rolling Survey Year"] = pending["Year"]
@@ -1893,10 +1951,22 @@ for detail in draft_detail_rows:
         detail["Rolling Weekend Achieved Samples"] = pending["Weekend Achieved Samples"]
     else:
         detail["Rolling Survey Year"] = last_survey["Year"] if last_survey else None
-        detail["Rolling Weekday Target"] = last_survey["Weekday Target"] if last_survey else None
         detail["Rolling Weekend Target"] = None
         detail["Rolling Weekday Ridership"] = rolling_row["WEEKDAY weighted"] if rolling_row else None
         detail["Rolling Weekend Ridership"] = rolling_row["WEEKEND weighted"] if rolling_row else None
+        detail["Rolling Weekday Target"] = (
+            round(last_survey["Sampling Rate"] * detail["Rolling Weekday Ridership"])
+            if last_survey and detail["Rolling Weekday Ridership"] is not None
+            else None
+        )
+        fixed_target = fixed_rolling_targets_by_display_and_mode.get((detail["Operator Display Name"], detail["Mode"]))
+        if fixed_target is not None:
+            detail["Rolling Survey Year"] = fixed_target["Year"]
+            detail["Rolling Weekday Target"] = (
+                round(fixed_target["Weekday Target Rate"] * detail["Rolling Weekday Ridership"])
+                if detail["Rolling Weekday Ridership"] is not None
+                else None
+            )
         detail["Rolling Weekday Achieved Samples"] = rolling_row["WEEKDAY achieved sample"] if rolling_row else None
         detail["Rolling Weekend Achieved Samples"] = rolling_row["WEEKEND achieved sample"] if rolling_row else None
     detail["Rolling Weekday Achieved Sampling Rate"] = rate_or_blank(
@@ -2035,14 +2105,8 @@ draft_report_columns += snapshot_and_rolling_columns
 kind_by_header = {column["header"]: column["kind"] for column in draft_report_columns}
 
 
-def is_rolling_column(column: dict) -> bool:
-    return str(column["key"]).startswith("Rolling") or str(column["num_key"] or "").startswith("Rolling")
-
-
 def report_value(detail: dict, column: dict, first_row: bool):
-    """Cell value for one row; None means the data is missing. Operator-level rolling cells are blank on later rows of an operator, unless the row has its own rolling survey data."""
-    if is_rolling_column(column) and not first_row and not detail["Rolling From Pending File"]:
-        return ""
+    """Cell value for one row; None means the data is missing. The 2023 proposed target is operator-level, so it is blank on later rows of an operator."""
     if column["operator_level"] and not first_row:
         return ""
     if column["kind"] == "rate" and column["num_key"]:
@@ -2559,7 +2623,7 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
             draft_worksheet.merge_cells(start_row=1, start_column=first, end_row=1, end_column=last)
     header_position = {header: position for position, header in enumerate(draft_df.columns, start=1)}
     operator_level_headers = [
-        column["header"] for column in draft_report_columns if column["operator_level"] or column["key"] == "Operator Display Name"
+        column["header"] for column in draft_report_columns if column["operator_level"]
     ]
     rate_headers = [column["header"] for column in draft_report_columns if column["kind"] == "rate"]
     group_start = 0
@@ -2710,7 +2774,6 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         operator_name = detail["Operator Display Name"]
         first_row_by_operator.setdefault(operator_name, offset + 3)
         last_row_by_operator[operator_name] = offset + 3
-    first_rows = set(first_row_by_operator.values())
 
     def rate_formula(numerator: str, denominator: str) -> str:
         return f'=IF(OR(NOT(ISNUMBER({numerator})),NOT(ISNUMBER({denominator})),{denominator}=0),"Missing",{numerator}/{denominator})'
@@ -2721,22 +2784,19 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
             f'/SUMPRODUCT(ISNUMBER({numerator_range})*ISNUMBER({denominator_range}),{denominator_range}),"Missing")'
         )
 
-    for rate_header, numerator_header, denominator_header, rolling in (
-        ("2023 snapshot weekday achieved sampling rate", "2023 snapshot weekday achieved samples", "2023 snapshot weekday ridership", False),
-        ("2023 snapshot weekend achieved sampling rate", "2023 snapshot weekend achieved samples", "2023 snapshot weekend ridership", False),
-        ("2023 snapshot weekend target sampling rate", "2023 snapshot weekend target samples", "2023 snapshot weekend ridership", False),
-        ("Last rolling survey weekday achieved sampling rate", "Last rolling survey weekday achieved samples", "Last rolling survey weekday ridership", True),
-        ("Last rolling survey weekend achieved sampling rate", "Last rolling survey weekend achieved samples", "Last rolling survey weekend ridership", True),
-        ("Last rolling survey weekday target sampling rate", "Last rolling survey weekday target samples", "Last rolling survey weekday ridership", True),
-        ("Last rolling survey weekend target sampling rate", "Last rolling survey weekend target samples", "Last rolling survey weekend ridership", True),
+    for rate_header, numerator_header, denominator_header in (
+        ("2023 snapshot weekday achieved sampling rate", "2023 snapshot weekday achieved samples", "2023 snapshot weekday ridership"),
+        ("2023 snapshot weekend achieved sampling rate", "2023 snapshot weekend achieved samples", "2023 snapshot weekend ridership"),
+        ("2023 snapshot weekend target sampling rate", "2023 snapshot weekend target samples", "2023 snapshot weekend ridership"),
+        ("Last rolling survey weekday achieved sampling rate", "Last rolling survey weekday achieved samples", "Last rolling survey weekday ridership"),
+        ("Last rolling survey weekend achieved sampling rate", "Last rolling survey weekend achieved samples", "Last rolling survey weekend ridership"),
+        ("Last rolling survey weekday target sampling rate", "Last rolling survey weekday target samples", "Last rolling survey weekday ridership"),
+        ("Last rolling survey weekend target sampling rate", "Last rolling survey weekend target samples", "Last rolling survey weekend ridership"),
     ):
         rate_position = header_position[rate_header]
         numerator_letter = get_column_letter(header_position[numerator_header])
         denominator_letter = get_column_letter(header_position[denominator_header])
         for row in range(3, draft_last_row + 1):
-            has_rolling_values = row in first_rows or draft_detail_rows[row - 3]["Rolling From Pending File"]
-            if rolling and not has_rolling_values:
-                continue
             draft_worksheet.cell(row=row, column=rate_position).value = rate_formula(
                 f"{numerator_letter}{row}", f"{denominator_letter}{row}"
             )
