@@ -52,7 +52,7 @@ This analysis uses 7 input files:
 | `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, first sheet | `INPUT_DIR` (`input_SampleSizeCalcs`), used to split Dumbarton Express from AC Transit |
 | `Rolling_survey_achieved_samples.xlsx` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates (stored in `INPUT_DIR`), used in Part 5 and the Sample tab in the Excel output |
 | `Rolling_surveys_not_yet_in_standardized_database.csv` | `INPUT_DIR` (`input_SampleSizeCalcs`), used in the Sample tab in the Excel output. Its survey year, weekday and weekend ridership, targets, and achieved samples override the other rolling values for the operator and mode it lists |
-| `Cost Calculator_New_Snapshot.xlsx`, sheet `Last Surveys` | `E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026\Snapshot_Cost_Time_Estimates` | Last rolling survey year, Sample Size rate, and approximate previous survey year ridership for each operator, used in the Sample tab in the Excel output. Muni is skipped because it paid for its 2024 survey itself; its values come from `Muni_2017_target_from_report.csv` instead |
+| `Cost Calculator_New_Snapshot.xlsx`, sheet `Last Surveys` | `E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026\Snapshot_Cost_Time_Estimates` | Last rolling survey year, Sample Size rate, and approximate previous survey year ridership for each operator, used in the Sample tab in the Excel output. Muni is skipped because it paid for its 2024 survey itself; its values come from `Muni_2017_target_from_report.csv` instead, and its cost comes from `Cost_2017Muni.csv` |
 
 `Ridership_of_operators_not_in_NTD.csv`:
 
@@ -81,7 +81,7 @@ The values below are the ones a user is expected to change. Each is a number in 
 
 | Setting | Part | Where it is set | Starting value | What it does |
 | --- | --- | --- | --- | --- |
-| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, `Rolling_survey_achieved_samples.xlsx`, `Rolling_surveys_not_yet_in_standardized_database.csv`, `operator_name_mapping.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the AC Transit OD report route table used to split Dumbarton from AC Transit, the rolling sample rates used in Part 5, and the pending rolling survey values used in the Sample tab in the Excel output. Replace the files keeping the same sheet and column names, or change the paths. || `operator_name_mapping.csv` | 1 | `OPERATOR_MAPPING_PATH` in the Part 1 "Setup" code cell (folded), in the Box folder `input_SampleSizeCalcs` | One row per operator. Columns are described below the table | Matches operator names between the input files, and sets the clean operator names shown in tables and the Excel output. Add a row when a new operator name does not match; the render stops with a message if an operator has no display name. |
+| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, `Rolling_survey_achieved_samples.xlsx`, `Rolling_surveys_not_yet_in_standardized_database.csv`, `operator_name_mapping.csv`, `Muni_2017_target_from_report.csv`, `Cost_2017Muni.csv`, `Cost_2023Snapshot.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the AC Transit OD report route table used to split Dumbarton from AC Transit, the rolling sample rates used in Part 5, the pending rolling survey values used in the Sample tab in the Excel output, the Muni 2017 survey target, and the survey costs for Muni (2017) and the 2023 snapshot used in the Cost tab. Replace the files keeping the same sheet and column names, or change the paths. || `operator_name_mapping.csv` | 1 | `OPERATOR_MAPPING_PATH` in the Part 1 "Setup" code cell (folded), in the Box folder `input_SampleSizeCalcs` | One row per operator. Columns are described below the table | Matches operator names between the input files, and sets the clean operator names shown in tables and the Excel output. Add a row when a new operator name does not match; the render stops with a message if an operator has no display name. |
 | `CONFIDENCE_LEVEL` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.95 | Confidence level, as a number between 0 and 1. |
 | `PROPORTION` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.5 | Expected proportion. 0.5 is the most conservative and gives the largest sample. |
 | `MAX_SAMPLING_RATE` | 2, 3, 4 | "Settings for Parts 2 to 4" | Set in the settings cell (not repeated here) | Cap on sample size as a share of ridership. A sample size over the cap is reduced to the cap, rounded down. |
@@ -146,6 +146,8 @@ DUMBARTON_SPLIT_PATH = INPUT_DIR / "Table 8 of AC Transit OD Report Final 6.10.2
 ROLLING_PATH = INPUT_DIR / "Rolling_survey_achieved_samples.xlsx"
 PENDING_ROLLING_PATH = INPUT_DIR / "Rolling_surveys_not_yet_in_standardized_database.csv"
 MUNI_2017_TARGET_PATH = INPUT_DIR / "Muni_2017_target_from_report.csv"
+COST_2017_MUNI_PATH = INPUT_DIR / "Cost_2017Muni.csv"
+COST_2023_SNAPSHOT_PATH = INPUT_DIR / "Cost_2023Snapshot.csv"
 LAST_SURVEYS_PATH = Path(
     r"E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026"
     r"\Snapshot_Cost_Time_Estimates\Cost Calculator_New_Snapshot.xlsx"
@@ -1892,6 +1894,21 @@ for muni_target_row in muni_target_rows:
         "Weekday Target Rate": parse_percent(muni_target_row["Last rolling survey weekday target percent"]),
     }
 
+
+def parse_dollars(text: str) -> float:
+    return float(text.strip().replace("$", "").replace(",", ""))
+
+
+with COST_2017_MUNI_PATH.open(encoding="utf-8-sig", newline="") as muni_cost_file:
+    muni_cost_rows = [row for row in csv.DictReader(muni_cost_file) if row["Operator"].strip()]
+assert len(muni_cost_rows) == 1 and muni_cost_rows[0]["Operator"].strip() == "Muni", f"Expected one Muni row in {COST_2017_MUNI_PATH}"
+MUNI_2017_COST = parse_dollars(muni_cost_rows[0]["Cost"])
+
+with COST_2023_SNAPSHOT_PATH.open(encoding="utf-8-sig", newline="") as snapshot_cost_file:
+    snapshot_cost_rows = [row for row in csv.DictReader(snapshot_cost_file) if row["Survey_name"].strip()]
+assert len(snapshot_cost_rows) == 1 and snapshot_cost_rows[0]["Survey_name"].strip() == "Snapshot", f"Expected one Snapshot row in {COST_2023_SNAPSHOT_PATH}"
+SNAPSHOT_2023_COST = parse_dollars(snapshot_cost_rows[0]["Cost"])
+
 operators_with_rows = set()
 for detail in draft_detail_rows:
     operator_key = normalize_name(detail["Operator Key"])
@@ -2238,7 +2255,7 @@ show_table(mtc_check_rows, list(mtc_check_rows[0].keys()))
 
 Every render writes the introduction, the draft table (the `Sample` tab, with its weekday and weekend sampling rate charts), and the Cost tab to one workbook, `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx`. Each table is on its own sheet.
 
-The Cost tab's "Last rolling survey" block (columns Q to S) shows each operator's survey year, its target samples (column R, the last rolling survey weekday and weekend targets from the Sample tab), and its previous survey cost (column S) from the Last Surveys tab. AC Transit and Dumbarton Express share one previous survey cost in the Last Surveys tab. On the Cost tab, that cost is split between AC Transit and Dumbarton in proportion to their target samples, so the two costs add up to the shared cost. If neither operator has target samples, AC Transit keeps the full cost and Dumbarton shows $0. The split is an Excel formula, so it updates if the target samples change in the workbook.
+The Cost tab's "Last rolling survey" block (columns Q to S) shows each operator's survey year, its target samples (column R, the last rolling survey weekday and weekend targets from the Sample tab), and its previous survey cost (column S) from the Last Surveys tab. Muni's cost (column S) is the 2017 MTC-Muni survey cost from `Cost_2017Muni.csv`, because Muni's 2024 values are not used. AC Transit and Dumbarton Express share one previous survey cost in the Last Surveys tab. On the Cost tab, that cost is split between AC Transit and Dumbarton in proportion to their target samples, so the two costs add up to the shared cost. If neither operator has target samples, AC Transit keeps the full cost and Dumbarton shows $0. The split is an Excel formula, so it updates if the target samples change in the workbook. The 2023 snapshot cost (the MTC pays row, column P) is read from `Cost_2023Snapshot.csv`.
 
 ```{python}
 #| label: step5-excel
@@ -2700,6 +2717,8 @@ def write_cost_sheet(workbook):
                 f"=IF(R{ac_row}+R{dumbarton_row}=0,0,"
                 f"{shared_survey_cost}*R{dumbarton_row}/(R{ac_row}+R{dumbarton_row}))"
             )
+        elif name == OPERATOR_DISPLAY_NAMES["MUNI"]:
+            sheet[f"S{row}"] = MUNI_2017_COST
         else:
             sheet[f"S{row}"] = last_survey_by_display_name.get(name, {}).get("Cost", "Missing")
         if isinstance(sheet[f"S{row}"].value, float) or name in (ac_transit_name, dumbarton_name):
@@ -2716,8 +2735,8 @@ def write_cost_sheet(workbook):
     sheet[f"G{mtc}"] = f"=G{total}-I{total}"
     sheet[f"L{mtc}"] = f"=L{total}-N{total}"
     sheet[f"M{mtc}"] = f"=M{total}-O{total}"
-    # Fixed amount carried over from the reference Cost tab.
-    sheet[f"P{mtc}"] = 900000
+    # Snapshot 2023 cost, read from Cost_2023Snapshot.csv.
+    sheet[f"P{mtc}"] = SNAPSHOT_2023_COST
 
     sheet[f"B{annual}"] = "MTC's annual cost"
     sheet[f"F{annual}"] = f"=F{mtc}/{years_4}"
