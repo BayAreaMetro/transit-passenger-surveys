@@ -49,10 +49,9 @@ This analysis uses 7 input files:
 | `MonthlyToTypicalWeekdayRidership.xlsx`, sheet `MonthlyToTypicalWeekday` | `E:\Box\Modeling and Surveys\Share Data\national-transit-database` |
 | `Snapshot_2023_by_operator_and_mode.csv` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Snapshot Sample Rates |
 | `Snapshot_2023_proposed_targets.csv` | https://mtc.ca.gov/digital-library/5093404-2023-2024-snapshot-survey-sampling-plan (stored in `INPUT_DIR`) |
-| `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, first sheet | `INPUT_DIR` (`input_SampleSizeCalcs`), used to split Dumbarton Express from AC Transit |
-| `Rolling_survey_achieved_samples.xlsx` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates (stored in `INPUT_DIR`), used in Part 5 and the Sample tab in the Excel output |
-| `Rolling_surveys_not_yet_in_standardized_database.csv` | `INPUT_DIR` (`input_SampleSizeCalcs`), used in the Sample tab in the Excel output. Its survey year, weekday and weekend ridership, targets, and achieved samples override the other rolling values for the operator and mode it lists |
-| `Cost Calculator_New_Snapshot.xlsx`, sheet `Last Surveys` | `E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026\Snapshot_Cost_Time_Estimates` | Last rolling survey year, Sample Size rate, and approximate previous survey year ridership for each operator, used in the Sample tab in the Excel output. Muni is skipped because it paid for its 2024 survey itself; its values come from `Muni_2017_target_from_report.csv` instead, and its cost comes from `Cost_2017Muni.csv` |
+| `Rolling_survey_achieved_samples.xlsx` | `E:\GitHub\transit-passenger-surveys\make-uniform\production\TransitPassengerSurvey_overTime.twb`, Rolling Sample Rates (stored in `INPUT_DIR`), used in Part 5 and the Sample tab in the Excel output. The Capitol Corridor rows are not used, because Capitol Corridor does not get its operating funds from MTC |
+| `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx`, sheet `AJ-AT Inputs` | `INPUT_DIR` (`input_SampleSizeCalcs`), used in the Sample tab in the Excel output. For each operator and mode marked "no" in the `Integrated in standardized database` column, its survey year, weekday and weekend ridership, target samples, and achieved samples override the other rolling values for that operator and mode. Rows marked otherwise are not used from this file |
+| `Cost Calculator_New_Snapshot.xlsx`, sheet `Last Surveys` | `E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026\Snapshot_Cost_Time_Estimates` | Last rolling survey year and Sample Size rate for each operator, used in the Sample tab in the Excel output. Previous Survey Cost is used in the Cost tab only when its year matches the survey year on the Sample tab; otherwise the cost is "Missing". Muni's Sample Size rate and targets in this tab are not used. Its 2024 survey year and previous survey cost are read from its row in this tab, like other operators. Its Sample tab values come from its "no" rows in `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx`, like other operators |
 
 `Ridership_of_operators_not_in_NTD.csv`:
 
@@ -81,7 +80,7 @@ The values below are the ones a user is expected to change. Each is a number in 
 
 | Setting | Part | Where it is set | Starting value | What it does |
 | --- | --- | --- | --- | --- |
-| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Table 8 of AC Transit OD Report Final 6.10.26.xlsx`, `Rolling_survey_achieved_samples.xlsx`, `Rolling_surveys_not_yet_in_standardized_database.csv`, `operator_name_mapping.csv`, `Muni_2017_target_from_report.csv`, `Cost_2017Muni.csv`, `Cost_2023Snapshot.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the AC Transit OD report route table used to split Dumbarton from AC Transit, the rolling sample rates used in Part 5, the pending rolling survey values used in the Sample tab in the Excel output, the Muni 2017 survey target, and the survey costs for Muni (2017) and the 2023 snapshot used in the Cost tab. Replace the files keeping the same sheet and column names, or change the paths. || `operator_name_mapping.csv` | 1 | `OPERATOR_MAPPING_PATH` in the Part 1 "Setup" code cell (folded), in the Box folder `input_SampleSizeCalcs` | One row per operator. Columns are described below the table | Matches operator names between the input files, and sets the clean operator names shown in tables and the Excel output. Add a row when a new operator name does not match; the render stops with a message if an operator has no display name. |
+| Input files | 1 | `NTD_UPT_PATH` and `RATIO_PATH` in the Part 1 "Setup" code cell (folded), and `INPUT_DIR` in the same cell for the Box folder `Operator_Engagement\input_SampleSizeCalcs` | `June 2026 Complete Monthly Ridership ... .xlsx` (sheet `UPT`), `MonthlyToTypicalWeekdayRidership.xlsx`, `Snapshot_2023_by_operator_and_mode.csv`, `Ridership_of_operators_not_in_NTD.csv`, `Snapshot_2023_proposed_targets.csv`, `Rolling_survey_achieved_samples.xlsx`, `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx`, `operator_name_mapping.csv`, `Cost_2023Snapshot.csv` | The NTD monthly ridership, the monthly-to-typical ratios, the 2023 Snapshot, the non-NTD ridership, the proposed targets from the 2023 Snapshot Survey sampling plan, the weekday ridership of AC Transit and Dumbarton Express used to split Dumbarton from AC Transit, the rolling sample rates used in Part 5, the last rolling survey inputs (the "no" rows) used in the Sample tab in the Excel output, and the 2023 snapshot cost used in the Cost tab. Replace the files keeping the same sheet and column names, or change the paths. || `operator_name_mapping.csv` | 1 | `OPERATOR_MAPPING_PATH` in the Part 1 "Setup" code cell (folded), in the Box folder `input_SampleSizeCalcs` | One row per operator. Columns are described below the table | Matches operator names between the input files, and sets the clean operator names shown in tables and the Excel output. Add a row when a new operator name does not match; the render stops with a message if an operator has no display name. |
 | `CONFIDENCE_LEVEL` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.95 | Confidence level, as a number between 0 and 1. |
 | `PROPORTION` | 2, 3, 4 | "Settings for Parts 2 to 4" | 0.5 | Expected proportion. 0.5 is the most conservative and gives the largest sample. |
 | `MAX_SAMPLING_RATE` | 2, 3, 4 | "Settings for Parts 2 to 4" | Set in the settings cell (not repeated here) | Cap on sample size as a share of ridership. A sample size over the cap is reduced to the cap, rounded down. |
@@ -99,7 +98,7 @@ The standard margins of error for Part 2 (3% and 5%) are fixed and are not meant
 | `Operator Display Name` | Matches `Operator Display Name` in `Snapshot_2023_proposed_targets.csv` | Clean name in the tables and the Excel output |
 | `NTD ID` | `NTD ID` column, sheet `UPT`, of `June 2026 Complete Monthly Ridership (with adjustments and estimates)_260803.xlsx` | Looks up each operator's June 2026 monthly UPT. Blank for Dumbarton, whose trips are in AC Transit's total |
 | `Common.Agency.Name` | `Common.Agency.Name` column, sheet `MonthlyToTypicalWeekday`, of `MonthlyToTypicalWeekdayRidership.xlsx` | Exact name used to look up the monthly-to-typical weekday and weekend factors |
-| `Counted In NTD Total Of` | Set for Dumbarton only, pointing to AC Transit. Dumbarton's weekday trips are split out of AC Transit using the route table (Table 8) of `AC Transit OD Report Final 6.10.26.xlsx` | Stops Dumbarton being counted twice |
+| `Counted In NTD Total Of` | Set for Dumbarton only, pointing to AC Transit. Dumbarton's weekday trips are split out of AC Transit using the weekday ridership of AC Transit and Dumbarton Express in `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx` | Stops Dumbarton being counted twice |
 | `Big Seven` | Not from an input file. `Yes` marks the Big Seven operators | Flags the Big Seven operators in the outputs |
 
 :::
@@ -142,11 +141,8 @@ assert RATIO_PATH.is_file(), f"Monthly-to-typical ratio workbook not found: {RAT
 SNAPSHOT_PATH = INPUT_DIR / "Snapshot_2023_by_operator_and_mode.csv"
 NON_NTD_PATH = INPUT_DIR / "Ridership_of_operators_not_in_NTD.csv"
 PLAN_TARGETS_PATH = INPUT_DIR / "Snapshot_2023_proposed_targets.csv"
-DUMBARTON_SPLIT_PATH = INPUT_DIR / "Table 8 of AC Transit OD Report Final 6.10.26.xlsx"
 ROLLING_PATH = INPUT_DIR / "Rolling_survey_achieved_samples.xlsx"
-PENDING_ROLLING_PATH = INPUT_DIR / "Rolling_surveys_not_yet_in_standardized_database.csv"
-MUNI_2017_TARGET_PATH = INPUT_DIR / "Muni_2017_target_from_report.csv"
-COST_2017_MUNI_PATH = INPUT_DIR / "Cost_2017Muni.csv"
+LAST_ROLLING_INPUTS_PATH = INPUT_DIR / "Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx"
 COST_2023_SNAPSHOT_PATH = INPUT_DIR / "Cost_2023Snapshot.csv"
 LAST_SURVEYS_PATH = Path(
     r"E:\Box\Modeling and Surveys\Surveys\Transit Passenger Surveys\Future of TPS - Spring 2026"
@@ -174,6 +170,8 @@ SNAPSHOT_OPERATORS_IN_NTD_TOTAL = {
 }
 # Clean operator names for tables and the Excel output, keyed by the normalized operator name in the input files.
 OPERATOR_DISPLAY_NAMES = {row["Canonical Operator"]: row["Operator Display Name"] for row in operator_mapping_rows}
+# Operator names as spelled in Rolling_survey_achieved_samples.xlsx, keyed by name, when they differ from the canonical name.
+ROLLING_NAME_TO_CANONICAL = {row["Rolling Survey Name"].strip(): row["Canonical Operator"] for row in operator_mapping_rows if row["Rolling Survey Name"]}
 BIG_SEVEN = list(dict.fromkeys(row["Operator Display Name"] for row in operator_mapping_rows if row["Big Seven"] == "Yes"))
 
 
@@ -344,19 +342,20 @@ for operator_key, ntd_id in NTD_ID_BY_OPERATOR.items():
         }
     )
 
-dumbarton_table = pd.read_excel(DUMBARTON_SPLIT_PATH, sheet_name=0)
-dumbarton_table["Route"] = dumbarton_table["Route"].astype(str).str.strip()
-dumbarton_table["Weekday Ridership"] = pd.to_numeric(dumbarton_table["Weekday Ridership"], errors="coerce")
-ac_transit_route_rows = dumbarton_table[~dumbarton_table["Route"].isin(["Total", "nan"])]
-ac_transit_table_weekday = int(ac_transit_route_rows["Weekday Ridership"].sum())
-dumbarton_weekday_ridership = int(
-    ac_transit_route_rows.loc[ac_transit_route_rows["Route"].isin(["DB", "DB1"]), "Weekday Ridership"].sum()
-)
+from openpyxl import load_workbook
+
+last_rolling_sheet = load_workbook(LAST_ROLLING_INPUTS_PATH, read_only=True, data_only=True).worksheets[0]
+last_rolling_header, *last_rolling_body = list(last_rolling_sheet.iter_rows(values_only=True))
+last_rolling_rows = [dict(zip(last_rolling_header, values)) for values in last_rolling_body if values[1]]
+last_rolling_by_operator_mode = {(str(row["Operator"]).strip(), str(row["Mode"]).strip()): row for row in last_rolling_rows}
+ac_transit_only_weekday = int(last_rolling_by_operator_mode[("AC Transit", "Bus")]["Weekday ridership"])
+dumbarton_weekday_ridership = int(last_rolling_by_operator_mode[("Dumbarton Express", "Bus")]["Weekday ridership"])
+ac_transit_table_weekday = ac_transit_only_weekday + dumbarton_weekday_ridership
 DUMBARTON_WEEKDAY_SHARE = dumbarton_weekday_ridership / ac_transit_table_weekday
 DUMBARTON_SPLIT_BLANK = {
     "NTD Weekday UPT before Dumbarton split": "",
-    "Table 8 AC Transit Weekday Ridership": "",
-    "Table 8 Dumbarton Weekday Ridership (DB and DB1)": "",
+    "AC Transit Weekday Ridership (incl. Dumbarton)": "",
+    "Dumbarton Weekday Ridership": "",
     "Dumbarton Weekday Share": "",
     "Dumbarton Weekday UPT split out": "",
 }
@@ -433,7 +432,6 @@ The rolling file (`Rolling_survey_achieved_samples.xlsx`) gives, for each operat
 
 ```{python}
 #| label: rolling-rates
-from openpyxl import load_workbook
 
 
 def add_optional(total: float | None, value: float | None) -> float | None:
@@ -452,7 +450,7 @@ for operator_cell, survey_tech, survey_year, weekday_achieved, weekend_achieved,
         continue
     # The operator and survey year appear only on an operator's first row.
     if operator_cell:
-        current_operator = str(operator_cell).strip()
+        current_operator = ROLLING_NAME_TO_CANONICAL.get(str(operator_cell).strip(), str(operator_cell).strip())
         current_year = int(survey_year)
     # Express bus is counted as Bus, and light, heavy, and commuter rail as Rail. Ferry stays separate.
     mode = three_mode(str(survey_tech))
@@ -492,6 +490,9 @@ for group in rolling_groups.values():
     weekend_achieved = rounded_or_none(group["WEEKEND achieved sample"])
     weekday_weighted = rounded_or_none(group["WEEKDAY weighted"])
     weekend_weighted = rounded_or_none(group["WEEKEND weighted"])
+    # Zero weekend ridership with weekend samples is a missing value in the source, not a true zero.
+    if weekend_weighted == 0 and weekend_achieved:
+        weekend_weighted = None
     rolling.append(
         {
             "Canonical Operator": group["Canonical Operator"],
@@ -569,7 +570,7 @@ Each mode's June 2026 monthly UPT is rounded to a whole number before the conver
 
 ## Allocate NTD totals by mode
 
-AC Transit's NTD total includes Dumbarton Express. Its weekday UPT is split out using Table 8 of the AC Transit OD Report (routes DB and DB1, as a share of AC Transit's weekday ridership in that table). Dumbarton operates on weekdays only, so its weekend UPT is zero and AC Transit keeps the full weekend total. Dumbarton is shown as its own row with `Operator` set to AC Transit.
+AC Transit's NTD total includes Dumbarton Express. Its weekday UPT is split out using the weekday ridership in `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx`: Dumbarton Express's weekday ridership divided by the sum of AC Transit's and Dumbarton Express's weekday ridership. Dumbarton operates on weekdays only, so its weekend UPT is zero and AC Transit keeps the full weekend total. Dumbarton is shown as its own row with `Operator` set to AC Transit.
 
 Demand response (DR) is excluded from the NTD totals and from the mode split. Vanpool (VP) is also excluded by the mapping, but none of the analysis operators reports VP trips, so it has no effect on the current results. Excluded trips are not counted toward any operator's total, so each operator's total covers only its Bus, Rail, and Ferry trips.
 
@@ -649,8 +650,8 @@ for ntd_row in ntd:
         identity.update(
             {
                 "NTD Weekday UPT before Dumbarton split": ntd_row["NTD Weekday UPT"],
-                "Table 8 AC Transit Weekday Ridership": ac_transit_table_weekday,
-                "Table 8 Dumbarton Weekday Ridership (DB and DB1)": dumbarton_weekday_ridership,
+                "AC Transit Weekday Ridership (incl. Dumbarton)": ac_transit_table_weekday,
+                "Dumbarton Weekday Ridership": dumbarton_weekday_ridership,
                 "Dumbarton Weekday Share": DUMBARTON_WEEKDAY_SHARE,
                 "Dumbarton Weekday UPT split out": dumbarton_weekday,
             }
@@ -658,7 +659,7 @@ for ntd_row in ntd:
         dumbarton_samples = sample_counts("DUMBARTON", "Bus")
         dumbarton_identity = {
             **identity,
-            "Source Note": "Weekday UPT split from AC Transit using Table 8 of the AC Transit OD Report (DB and DB1); weekday service only",
+            "Source Note": "Weekday UPT split from AC Transit using weekday ridership in Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx (Dumbarton Express / (AC Transit + Dumbarton Express)); weekday service only",
             "NTD ID": "",
             "NTD Monthly UPT excl. DR and VP (June 2026)": "",
             "Monthly To Typical Weekday": "",
@@ -834,7 +835,7 @@ assert all(row["Weekday Difference"] == 0 and row["Weekend Difference"] == 0 for
 show_table(validation, list(validation[0].keys()))
 ```
 
-The output is `processed_data/assumed_ridership_for_sample_size_calcs.csv`, which is the input to Part 2. Each operator's NTD ID, its June 2026 NTD monthly UPT, and its two monthly-to-typical factors are shown on each of its mode rows, so the conversion can be audited. For AC Transit and Dumbarton, five columns show how the AC Transit weekday total is split: the NTD weekday UPT before the split, the Table 8 AC Transit and Dumbarton (DB and DB1) weekday ridership, the Dumbarton weekday share (Dumbarton ÷ AC Transit), and the Dumbarton weekday UPT split out, which is the share applied to the NTD weekday total. Weekend is not split. For non-NTD operators, the two columns `Non-NTD Weekday UPT` and `Non-NTD Weekend UPT` show the input totals used for the estimates. The non-NTD columns are blank for NTD operators, and the split columns are blank except for AC Transit and Dumbarton. The tables above show only the main columns.
+The output is `processed_data/assumed_ridership_for_sample_size_calcs.csv`, which is the input to Part 2. Each operator's NTD ID, its June 2026 NTD monthly UPT, and its two monthly-to-typical factors are shown on each of its mode rows, so the conversion can be audited. For AC Transit and Dumbarton, five columns show how the AC Transit weekday total is split: the NTD weekday UPT before the split, the AC Transit weekday ridership including Dumbarton, the Dumbarton weekday ridership, the Dumbarton weekday share (Dumbarton ÷ AC Transit), and the Dumbarton weekday UPT split out, which is the share applied to the NTD weekday total. Weekend is not split. For non-NTD operators, the two columns `Non-NTD Weekday UPT` and `Non-NTD Weekend UPT` show the input totals used for the estimates. The non-NTD columns are blank for NTD operators, and the split columns are blank except for AC Transit and Dumbarton. The tables above show only the main columns.
 
 # Part 2: Sample Size Calculation for the Standard 3% and 5% Margins of Error
 
@@ -1725,10 +1726,8 @@ display(Markdown(approach_text))
 
 ## Draft table
 
-The draft sample size for each operator and mode, from the Part 4 results: weekday and weekend for the 4-year option, and weekday and weekend for the 2-year option. Each option and day type has one target column. A sample size marked † was capped at the maximum sampling rate, so the margin of error achieved for that operator and mode is higher than the margin of error solved in Part 4; these cases are listed with their achieved margin of error below the table. Rows are the same, in the same order, as the Part 1 main output, and the total row adds up all operators and modes. The table is saved to `results/draft_sample_size_by_operator_and_mode.csv`. Every render also writes this table as the `Sample` tab of `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx`, alongside the introduction and the Cost tab (see the Excel output section at the end).
-The Excel `Sample` tab (the second tab) has one row per operator and mode, in the same order as the Part 1 main output, and a total row (row 41). Columns A to E hold the label, operator, mode, and assumed weekday and weekend ridership. Then come four blocks of five columns each: the 4-year option weekday (F to J) and weekend (K to O), and the 2-year option weekday (P to T) and weekend (U to Y). Each block has the initial sample size, the initial sampling rate, the target sampling rate, the target samples, and the expected margin of error. The target sampling rate is the initial rate limited to the minimum and maximum sampling rates for that option and day type, and the target samples are the target rate times ridership, rounded up to a whole number. Rows at the maximum sampling rate are rounded down instead, so they stay at or below that rate. Next come the 2023 snapshot weekday (Z to AD) and weekend (AE to AI) blocks, and the last rolling survey weekday (AK to AO) and weekend (AP to AT) blocks, each with ridership, target samples, target sampling rate, achieved samples, and achieved sampling rate. Column AJ holds the last rolling survey year. The assumptions (z score, proportion p, maximum and minimum sampling rate, margin of error, and n0 for each option and day type) are in cells F3 to I8. Each one is a named range such as `max_samp_4yr_wkdy` or `n0_2yr_wknd`, and the formulas refer to these names. Column J explains each assumption. Blue font marks inputs and assumptions, and black font marks formulas. The sheet has no cap or floor flag columns; the effect of the cap and floor shows in the target sampling rate column.
-
-The 2023 snapshot weekday target is the proposed target, and its sampling rate is that target divided by each row's own 2023 snapshot weekday ridership. The proposed target is per operator, so the same target appears on every row of an operator in the Excel output, and each mode's rate uses that mode's ridership. The 2023 snapshot weekend target is not available, because the proposed target has no weekend value. The last rolling survey year comes from the "Last Surveys" tab of the cost calculator, and the weekday target is that tab's Sample Size rate multiplied by the weekday weighted ridership in `Rolling_survey_achieved_samples.xlsx`, for each operator and mode. The weekend target is not calculated, and the weighted ridership and achieved samples come from `Rolling_survey_achieved_samples.xlsx`, summed by operator and mode. For the operators listed in `Rolling_surveys_not_yet_in_standardized_database.csv`, the values come from that file instead, for each mode it lists (VTA's Bus and Rail are separate rows), and "na" values are marked "Missing". Muni is a special case. Muni paid for its 2024 survey itself, so the 2024 values in the Last Surveys tab are not used. Muni's last rolling survey year and weekday target come from the 2017 MTC-Muni survey in `Muni_2017_target_from_report.csv`. Each mode's weekday target rate (5.5% for Bus and Rail) is multiplied by that mode's 2017 weekday weighted ridership in `Rolling_survey_achieved_samples.xlsx`. Its weighted ridership and achieved samples also come from the 2017 survey in that workbook. The last rolling survey weekend target is marked "Missing" unless the pending file gives one. Values that are not available, and rates and samples for rows with no ridership, are marked "Missing". The 2023 proposed target is per operator, so it is merged across the operator's rows in the Excel output. The operator name appears on every row. The last rolling survey columns are per operator and mode, so each mode row has its own values and they are not merged across an operator's rows; a row listed in the pending file uses the pending values. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
+The draft sample size for each operator and mode, from the Part 4 results: weekday and weekend for the 4-year option, and weekday and weekend for the 2-year option. Each option and day type has one target column. A sample size marked † was capped at the maximum sampling rate, so the margin of error achieved for that operator and mode is higher than the margin of error solved in Part 4; these cases are listed with their achieved margin of error below the table. Rows are sorted by operator total ridership (weekday plus weekend, all modes), largest first, with each operator's modes grouped together under it. Dumbarton is a special case: it is placed directly after AC Transit Bus rather than by its own ridership, because its trips are part of AC Transit's NTD total. The rows hold the same operators and modes as the Part 1 main output, in a different order, and the total row adds up all operators and modes. The table is saved to `results/draft_sample_size_by_operator_and_mode.csv`. Every render also writes this table as the `Sample` tab of `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx`, alongside the introduction and the Cost tab (see the Excel output section at the end).The Excel `Sample` tab (the second tab) has one row per operator and mode, sorted by operator total ridership (weekday plus weekend, all modes), largest first, with each operator's modes grouped together, except that Dumbarton is placed directly after AC Transit (special handling, because its trips are part of AC Transit's NTD total), and a total row (row 41). Columns A to E hold the label, operator, mode, and assumed weekday and weekend ridership. Then come four blocks of five columns each: the 4-year option weekday (F to J) and weekend (K to O), and the 2-year option weekday (P to T) and weekend (U to Y). Each block has the initial sample size, the initial sampling rate, the target sampling rate, the target samples, and the expected margin of error. The target sampling rate is the initial rate limited to the minimum and maximum sampling rates for that option and day type, and the target samples are the target rate times ridership, rounded up to a whole number. Rows at the maximum sampling rate are rounded down instead, so they stay at or below that rate. Next come the 2023 snapshot weekday (Z to AD) and weekend (AE to AI) blocks, and the last rolling survey weekday (AK to AO) and weekend (AP to AT) blocks, each with ridership, target samples, target sampling rate, achieved samples, and achieved sampling rate. Column AJ holds the last rolling survey year. The assumptions (z score, proportion p, maximum and minimum sampling rate, margin of error, and n0 for each option and day type) are in cells F3 to I8. Each one is a named range such as `max_samp_4yr_wkdy` or `n0_2yr_wknd`, and the formulas refer to these names. Column J explains each assumption. Blue font marks inputs and assumptions, and black font marks formulas. The sheet has no cap or floor flag columns; the effect of the cap and floor shows in the target sampling rate column.
+The 2023 snapshot weekday target is the proposed target, and its sampling rate is that target divided by each row's own 2023 snapshot weekday ridership. The proposed target is per operator, so the same target appears on every row of an operator in the Excel output, and each mode's rate uses that mode's ridership. The 2023 snapshot weekend target is not available, because the proposed target has no weekend value. The last rolling survey year comes from the "Last Surveys" tab of the cost calculator, and the weekday target is that tab's Sample Size rate multiplied by the weekday weighted ridership in `Rolling_survey_achieved_samples.xlsx`, for each operator and mode. The weekend target is not calculated, and the weighted ridership and achieved samples come from `Rolling_survey_achieved_samples.xlsx`, summed by operator and mode. For each operator and mode marked "no" in the `Integrated in standardized database` column of `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx`, the survey year, weekday and weekend ridership, target samples, and achieved samples come from that workbook instead (VTA's Bus and Rail are separate rows), and "not in report" values are marked "Missing". Muni paid for its 2024 survey itself, so the Sample Size rate and targets for Muni in the Last Surveys tab are not used. Muni's Bus and Rail rows in `Last_Rolling_Survey_Inputs_based_on_published_reports.xlsx` are marked "no", so they supply its 2024 survey year, weekday and weekend ridership, target samples, and achieved samples, like other operators. Its weekend target is marked "Missing" where the report gives none. Values that are not available, and rates and samples for rows with no ridership, are marked "Missing". Achieved samples that are missing from `Rolling_survey_achieved_samples.xlsx` (or from an operator and mode not in that file) are entered as 0 in the Sample tab, except for rows that use the new workbook. The 2023 proposed target is per operator, so it is merged across the operator's rows in the Excel output. The operator name appears on every row. The last rolling survey columns are per operator and mode, so each mode row has its own values and they are not merged across an operator's rows; a row marked "no" in the new workbook uses the values from that workbook. Totals add the rows that have data, and sampling-rate totals are total samples divided by total ridership.
 
 ```{python}
 #| label: step5-draft-table
@@ -1779,6 +1778,23 @@ for result, source_row in zip(constrained_results, step1_rows):
             detail[f"{option} {day} Floor Applied"] = result[f"{day} {option} Floor Applied"]
             detail[f"{option} {day} Achieved Margin of Error"] = "" if achieved is None else round(achieved, 4)
     draft_detail_rows.append(detail)
+
+# Operators are sorted by total ridership (weekday + weekend, all modes), largest first. Dumbarton is the exception: it is placed directly after AC Transit Bus, because its trips are part of AC Transit's NTD total. Modes stay grouped under their operator.
+operator_total_ridership = {}
+for detail in draft_detail_rows:
+    name = detail["Operator Display Name"]
+    operator_total_ridership[name] = (
+        operator_total_ridership.get(name, 0) + (detail["Weekday Ridership"] or 0) + (detail["Weekend Ridership"] or 0)
+    )
+DUMBARTON_NAME = OPERATOR_DISPLAY_NAMES["DUMBARTON"]
+AC_TRANSIT_NAME = OPERATOR_DISPLAY_NAMES["AC TRANSIT"]
+ranked_operators = sorted(
+    (name for name in operator_total_ridership if name != DUMBARTON_NAME),
+    key=lambda name: -operator_total_ridership[name],
+)
+ranked_operators.insert(ranked_operators.index(AC_TRANSIT_NAME) + 1, DUMBARTON_NAME)
+operator_position = {name: position for position, name in enumerate(ranked_operators)}
+draft_detail_rows.sort(key=lambda detail: operator_position[detail["Operator Display Name"]])
 
 def rate_or_blank(numerator: int | None, denominator: int | None) -> float | None:
     """Sample divided by ridership, rounded to four decimals; blank when either value is missing or zero."""
@@ -1835,9 +1851,6 @@ for values in last_surveys_rows[1:]:
     if not isinstance(values[last_survey_column["Year"]], (int, float)):
         break
     survey_name = str(values[last_survey_column["Survey"]]).strip()
-    # Muni paid for its 2024 survey, so its values come from the 2017 MTC-Muni survey instead.
-    if survey_name == "Muni":
-        continue
     display_name = OPERATOR_DISPLAY_NAMES[LAST_SURVEY_CANONICAL_BY_NAME[survey_name]]
     assert display_name not in last_survey_by_display_name, f"Duplicate Last Surveys row for {display_name}"
     previous_cost = values[last_survey_column["Previous Survey Cost"]]
@@ -1849,60 +1862,41 @@ for values in last_surveys_rows[1:]:
 
 rolling_by_key = {(normalize_name(rolling_row["Canonical Operator"]), rolling_row["Mode"]): rolling_row for rolling_row in rolling}
 
-# Operators in the pending file override the Rolling CSV and Last Surveys values for the modes they list. "na" means missing.
-def parse_pending_number(text: str):
-    text = text.strip()
-    if text in ("", "na"):
+# Operator-modes marked "no" in the Integrated column override the Rolling workbook and Last Surveys values. "not in report" means missing.
+def parse_report_number(value):
+    if value is None:
         return None
-    return int(text.replace(",", ""))
+    if isinstance(value, str):
+        text = value.strip()
+        if text.lower() in ("", "na", "not in report"):
+            return None
+        return int(text.replace(",", ""))
+    return int(value)
 
 
 pending_display_names = {display_name.lower(): display_name for display_name in OPERATOR_DISPLAY_NAMES.values()}
-with PENDING_ROLLING_PATH.open(encoding="utf-8-sig", newline="") as pending_file:
-    pending_rows = list(csv.DictReader(pending_file))
 pending_by_display_and_mode = {}
-for pending_row in pending_rows:
-    pending_name = pending_display_names.get(pending_row["Operator"].strip().lower())
-    assert pending_name is not None, f"Pending rolling survey operator not in OPERATOR_DISPLAY_NAMES: {pending_row['Operator']}"
-    pending_key = (pending_name, pending_row["Mode"].strip())
-    assert pending_key not in pending_by_display_and_mode, f"Duplicate pending rolling survey row for {pending_key}"
+for pending_row in last_rolling_rows:
+    if str(pending_row["Integrated in standardized database"] or "").strip().lower() != "no":
+        continue
+    pending_name = pending_display_names.get(str(pending_row["Operator"]).strip().lower())
+    assert pending_name is not None, f"Last rolling survey operator not in OPERATOR_DISPLAY_NAMES: {pending_row['Operator']}"
+    pending_key = (pending_name, str(pending_row["Mode"]).strip())
+    assert pending_key not in pending_by_display_and_mode, f"Duplicate last rolling survey row for {pending_key}"
     pending_by_display_and_mode[pending_key] = {
         "Year": int(pending_row["Survey year"]),
-        "Weekday Ridership": parse_pending_number(pending_row["Last rolling survey weekday ridership"]),
-        "Weekend Ridership": parse_pending_number(pending_row["Last rolling survey weekend ridership"]),
-        "Weekday Target": parse_pending_number(pending_row["Last rolling survey weekday target"]),
-        "Weekend Target": parse_pending_number(pending_row["Last rolling survey weekend target"]),
-        "Weekday Achieved Samples": parse_pending_number(pending_row["Last rolling survey weekday achieved samples"]),
-        "Weekend Achieved Samples": parse_pending_number(pending_row["Last rolling survey weekend achieved samples"]),
-    }
-
-
-def parse_percent(text: str) -> float:
-    return float(text.strip().rstrip("%")) / 100
-
-
-with MUNI_2017_TARGET_PATH.open(encoding="utf-8-sig", newline="") as muni_target_file:
-    muni_target_rows = list(csv.DictReader(muni_target_file))
-fixed_rolling_targets_by_display_and_mode = {}
-for muni_target_row in muni_target_rows:
-    if not muni_target_row["Operator"].strip():
-        continue
-    target_name = pending_display_names.get(muni_target_row["Operator"].strip().lower())
-    assert target_name is not None, f"Muni target operator not in OPERATOR_DISPLAY_NAMES: {muni_target_row['Operator']}"
-    fixed_rolling_targets_by_display_and_mode[(target_name, muni_target_row["Mode"].strip())] = {
-        "Year": int(muni_target_row["Survey year"]),
-        "Weekday Target Rate": parse_percent(muni_target_row["Last rolling survey weekday target percent"]),
+        "Weekday Ridership": parse_report_number(pending_row["Weekday ridership"]),
+        "Weekend Ridership": parse_report_number(pending_row["Weekend ridership"]),
+        "Weekday Target": parse_report_number(pending_row["Weekday target samples"]),
+        "Weekend Target": parse_report_number(pending_row["Weekend target samples"]),
+        "Weekday Achieved Samples": parse_report_number(pending_row["Weekday achieved samples"]),
+        "Weekend Achieved Samples": parse_report_number(pending_row["Weekend achieved samples"]),
     }
 
 
 def parse_dollars(text: str) -> float:
     return float(text.strip().replace("$", "").replace(",", ""))
 
-
-with COST_2017_MUNI_PATH.open(encoding="utf-8-sig", newline="") as muni_cost_file:
-    muni_cost_rows = [row for row in csv.DictReader(muni_cost_file) if row["Operator"].strip()]
-assert len(muni_cost_rows) == 1 and muni_cost_rows[0]["Operator"].strip() == "Muni", f"Expected one Muni row in {COST_2017_MUNI_PATH}"
-MUNI_2017_COST = parse_dollars(muni_cost_rows[0]["Cost"])
 
 with COST_2023_SNAPSHOT_PATH.open(encoding="utf-8-sig", newline="") as snapshot_cost_file:
     snapshot_cost_rows = [row for row in csv.DictReader(snapshot_cost_file) if row["Survey_name"].strip()]
@@ -1953,16 +1947,8 @@ for detail in draft_detail_rows:
             if last_survey and detail["Rolling Weekday Ridership"] is not None
             else None
         )
-        fixed_target = fixed_rolling_targets_by_display_and_mode.get((detail["Operator Display Name"], detail["Mode"]))
-        if fixed_target is not None:
-            detail["Rolling Survey Year"] = fixed_target["Year"]
-            detail["Rolling Weekday Target"] = (
-                round(fixed_target["Weekday Target Rate"] * detail["Rolling Weekday Ridership"])
-                if detail["Rolling Weekday Ridership"] is not None
-                else None
-            )
-        detail["Rolling Weekday Achieved Samples"] = rolling_row["WEEKDAY achieved sample"] if rolling_row else None
-        detail["Rolling Weekend Achieved Samples"] = rolling_row["WEEKEND achieved sample"] if rolling_row else None
+        detail["Rolling Weekday Achieved Samples"] = (rolling_row["WEEKDAY achieved sample"] if rolling_row else None) or 0
+        detail["Rolling Weekend Achieved Samples"] = (rolling_row["WEEKEND achieved sample"] if rolling_row else None) or 0
     detail["Rolling Weekday Achieved Sampling Rate"] = rate_or_blank(
         detail["Rolling Weekday Achieved Samples"], detail["Rolling Weekday Ridership"]
     )
@@ -2032,9 +2018,9 @@ if capped_entries:
 
 ```{python}
 #| label: step5-validate
-assert [(row["Operator"], row["Operator Key"], row["Mode"]) for row in draft_detail_rows] == [
+assert sorted((row["Operator"], row["Operator Key"], row["Mode"]) for row in draft_detail_rows) == sorted(
     (row["Operator"], row["Operator Key"], row["Mode"]) for row in step1_rows
-], "Draft table rows differ from the Part 1 main output"
+), "Draft table rows differ from the Part 1 main output"
 for option, limits in CONSTRAINTS.items():
     weekday_total = sum(row[f"{option} Weekday Sample Size"] for row in draft_detail_rows)
     weekend_total = sum(row[f"{option} Weekend Sample Size"] for row in draft_detail_rows)
@@ -2048,7 +2034,7 @@ for entry in capped_entries:
 
 show_table(
     [
-        {"Check": "Rows match the Part 1 main output, in the same order", "Result": f"passed ({len(draft_detail_rows)} rows)"},
+        {"Check": "Rows match the Part 1 main output (sorted by operator ridership)", "Result": f"passed ({len(draft_detail_rows)} rows)"},
         {"Check": "Weekday totals are within the weekday limits", "Result": "passed"},
         {"Check": "Weekday + weekend totals are within their limits", "Result": "passed"},
         {"Check": "Capped sample sizes achieve a higher margin of error than indicated", "Result": f"passed ({len(capped_entries)} capped)"},
@@ -2080,8 +2066,15 @@ COST_MODEL = {
 CONTRACT_YEARS = {"2-year option": 2, "4-year option": 4}
 MTC_ANNUAL_LIMIT = 600_000
 COST_SHARE_PAID = 0.20
+# Consumer Price Index (1982-1984 = 100) by year, from https://github.com/BayAreaMetro/modeling-website/wiki/InflationAssumptions (Bureau of Labor Statistics).
+CPI_BY_YEAR = {2017: 274.92, 2018: 285.55, 2019: 295, 2020: 300.08, 2021: 309.72, 2022: 327.06, 2023: 339.05, 2024: 348.42, 2025: 356.01}
+# Factor to convert 2025$ to 2026$, from https://www.in2013dollars.com/us/inflation/2025?amount=1
+FACTOR_2025_TO_2026 = 1.04
+# Years that MTC's total cost in 2026$ is divided by for "MTC's annual cost" in column T of the Cost tab.
+MTC_ANNUAL_COST_YEARS_2026 = 7
 
 assert 0 < COST_SHARE_PAID <= 1, "COST_SHARE_PAID must be above 0 and at most 1"
+assert max(CPI_BY_YEAR) == 2025, "CPI_BY_YEAR must end at 2025, the base year for the 2026 conversion"
 ```
 
 ## Cost allocation
@@ -2255,10 +2248,11 @@ show_table(mtc_check_rows, list(mtc_check_rows[0].keys()))
 
 Every render writes the introduction, the draft table (the `Sample` tab, with its weekday and weekend sampling rate charts), and the Cost tab to one workbook, `results/Draft_Sample_Sizes_by_Operator_and_Mode.xlsx`. Each table is on its own sheet.
 
-The Cost tab's "Last rolling survey" block (columns Q to S) shows each operator's survey year, its target samples (column R, the last rolling survey weekday and weekend targets from the Sample tab), and its previous survey cost (column S) from the Last Surveys tab. Muni's cost (column S) is the 2017 MTC-Muni survey cost from `Cost_2017Muni.csv`, because Muni's 2024 values are not used. AC Transit and Dumbarton Express share one previous survey cost in the Last Surveys tab. On the Cost tab, that cost is split between AC Transit and Dumbarton in proportion to their target samples, so the two costs add up to the shared cost. If neither operator has target samples, AC Transit keeps the full cost and Dumbarton shows $0. The split is an Excel formula, so it updates if the target samples change in the workbook. The 2023 snapshot cost (the MTC pays row, column P) is read from `Cost_2023Snapshot.csv`.
+The Cost tab's "Last rolling survey" block (columns Q to S) shows each operator's survey year, its target samples (column R, the last rolling survey weekday target plus the weekend achieved samples from the Sample tab, because weekend targets are often not available from published reports), and its previous survey cost (column S, in nominal dollars of the survey year, headed "Cost in nominal dollars (survey year's prices)") from the Last Surveys tab, shown only when the Last Surveys year matches the survey year in column Q; otherwise column S is "Missing". Muni's 2024 survey year and previous survey cost are read the same way. AC Transit and Dumbarton Express share one previous survey cost in the Last Surveys tab. On the Cost tab, that cost is split between AC Transit and Dumbarton in proportion to their target samples, so the two costs add up to the shared cost. If neither operator has target samples, AC Transit keeps the full cost and Dumbarton shows $0. The split is an Excel formula, so it updates if the target samples change in the workbook. The 2023 snapshot cost (the MTC pays row, column P) is read from `Cost_2023Snapshot.csv`. Column T ("Cost in 2026$") converts each operator's previous survey cost (column S) to 2026 dollars using the consumer price index in the "Inflation assumptions" table (columns AB to AE, from the Bureau of Labor Statistics), so a survey year's cost is multiplied by the 2025 CPI divided by that year's CPI, then by 1.04 to move from 2025$ to 2026$. Column U ("Large operator's share at 20%") is 20% of column T for the big seven operators. The totals of columns T and U are on the TOTAL row. On the MTC pays row, column T is the total cost in 2026$ minus the big seven operators' share, and on the MTC's annual cost row, column T divides that by 7 years. Operators whose previous survey cost is "Missing" show "Missing" in columns T and U. Row 42 gives the cost per survey for each option: each option's total cost divided by its total target samples (4-year low and high use the 4-year target samples, 2-year low and high use the 2-year target samples), the 2023 snapshot uses the MTC pays cost divided by the snapshot's total target samples, and the 7-year rolling option uses the column T total divided by the column R total. Row 45 holds the labels for the cost per survey chart below the table.
 
 ```{python}
 #| label: step5-excel
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -2302,9 +2296,9 @@ SAMPLE_LAST_ROW = SAMPLE_FIRST_ROW + len(draft_detail_rows) - 1
 SAMPLE_TOTAL_ROW = SAMPLE_LAST_ROW + 1
 SECTION_FILLS = {"Inputs": "E7E6E6", "4-year": "1B5E73", "2-year": "8FD0E0", "2023": "C55A11", "Rolling": "6B4C9A"}
 SECTION_FONT_COLORS = {"Inputs": "000000", "4-year": "FFFFFF", "2-year": "000000", "2023": "FFFFFF", "Rolling": "FFFFFF"}
-SECTION_COLUMNS = {"Inputs": (2, 5), "4-year": (6, 15), "2-year": (16, 25), "2023": (26, 35), "Rolling": (36, 46)}
+SECTION_COLUMNS = {"Inputs": (2, 5), "4-year": (6, 15), "2-year": (16, 25), "2023": (26, 36), "Rolling": (37, 47)}
 INPUT_FONT = Font(color="0070C0")
-INPUT_COLUMNS = ("B", "C", "D", "E", "Z", "AA", "AC", "AE", "AF", "AH", "AJ", "AK", "AL", "AN", "AP", "AQ", "AS")
+INPUT_COLUMNS = ("B", "C", "D", "E", "Z", "AC", "AE", "AF", "AH", "AJ", "AK", "AM", "AO", "AQ", "AR", "AT")
 ACCOUNTING_FORMAT = '_(* #,##0_);_(* \\(#,##0\\);_(* "-"??_);_(@_)'
 
 
@@ -2336,6 +2330,7 @@ def write_sample_sheet(workbook):
     from openpyxl.workbook.defined_name import DefinedName
 
     sheet = workbook.create_sheet(SAMPLE_SHEET_NAME, 1)
+    sheet.sheet_view.zoomScale = 70
     defined_names = {}
 
     def define(name: str, column: str, row: int):
@@ -2395,23 +2390,24 @@ def write_sample_sheet(workbook):
 
     group_merges = [
         ("B10:E10", "Inputs"), ("F10:O10", "4-year option"), ("P10:Y10", "2-year option"),
-        ("Z10:AI10", "2023 snapshot"), ("AJ10:AT10", "Last rolling survey"),
+        ("Z10:AJ10", "2023 snapshot"), ("AK10:AU10", "Last rolling survey"),
         ("B11:B12", "Operator"), ("C11:C12", "Mode"), ("D11:E11", "Assumed Ridership"),
         ("F11:J11", "Weekday"), ("K11:O11", "Weekend"), ("P11:T11", "Weekday"), ("U11:Y11", "Weekend"),
-        ("Z11:AD11", "Weekday"), ("AE11:AI11", "Weekend"), ("AK11:AO11", "Weekday"), ("AP11:AT11", "Weekend"),
+        ("Z11:AD11", "Weekday"), ("AE11:AI11", "Weekend"), ("AJ11:AJ12", "Target samples (weekday + weekend)"),
+        ("AL11:AP11", "Weekday"), ("AQ11:AU11", "Weekend"),
     ]
     for cell_range, text in group_merges:
         sheet.merge_cells(cell_range)
         sheet[cell_range.split(":")[0]] = text
     sheet["D12"] = "Weekday"
     sheet["E12"] = "Weekend"
-    sheet["AJ12"] = "Survey year"
+    sheet["AK12"] = "Survey year"
     option_headers = ["Initial sample size", "Initial sample rate", "Target sampling rate", "Target samples", "Expected margin of error"]
     snapshot_headers = ["Ridership", "Target samples", "Target sampling rate", "Achieved samples", "Achieved sampling rate"]
     for start in (6, 11, 16, 21):
         for offset, header in enumerate(option_headers):
             sheet.cell(row=12, column=start + offset, value=header)
-    for start in (26, 31, 37, 42):
+    for start in (26, 31, 38, 43):
         for offset, header in enumerate(snapshot_headers):
             sheet.cell(row=12, column=start + offset, value=header)
 
@@ -2455,8 +2451,9 @@ def write_sample_sheet(workbook):
                 )
 
         sheet[f"Z{row}"] = value_or_missing(detail["2023 Snapshot Weekday Ridership"])
+        sheet[f"AA{row}"] = value_or_missing(None)
         if row == operator_first:
-            sheet[f"AA{row}"] = value_or_missing(detail["2023 Proposed Target"])
+            sheet[f"AJ{row}"] = value_or_missing(detail["2023 Proposed Target"])
         sheet[f"AB{row}"] = (
             f'=IF(OR(NOT(ISNUMBER(AA{operator_first})),NOT(ISNUMBER(Z{row})),Z{row}=0),"Missing",'
             f"AA{operator_first}/Z{row})"
@@ -2465,31 +2462,31 @@ def write_sample_sheet(workbook):
         sheet[f"AD{row}"] = sample_rate_formula("AC", "Z", row)
 
         sheet[f"AE{row}"] = value_or_missing(detail["2023 Snapshot Weekend Ridership"])
-        sheet[f"AF{row}"] = value_or_missing(detail["2023 Snapshot Weekend Target"])
+        sheet[f"AF{row}"] = value_or_missing(None)
         sheet[f"AG{row}"] = sample_rate_formula("AF", "AE", row)
         sheet[f"AH{row}"] = value_or_missing(detail["Snapshot Weekend Samples"])
         sheet[f"AI{row}"] = sample_rate_formula("AH", "AE", row)
 
-        sheet[f"AJ{row}"] = value_or_missing(detail["Rolling Survey Year"])
-        sheet[f"AK{row}"] = value_or_missing(detail["Rolling Weekday Ridership"])
-        sheet[f"AL{row}"] = value_or_missing(detail["Rolling Weekday Target"])
-        sheet[f"AM{row}"] = sample_rate_formula("AL", "AK", row)
-        sheet[f"AN{row}"] = value_or_missing(detail["Rolling Weekday Achieved Samples"])
-        sheet[f"AO{row}"] = sample_rate_formula("AN", "AK", row)
-        sheet[f"AP{row}"] = value_or_missing(detail["Rolling Weekend Ridership"])
-        sheet[f"AQ{row}"] = value_or_missing(detail["Rolling Weekend Target"])
-        sheet[f"AR{row}"] = sample_rate_formula("AQ", "AP", row)
-        sheet[f"AS{row}"] = value_or_missing(detail["Rolling Weekend Achieved Samples"])
-        sheet[f"AT{row}"] = sample_rate_formula("AS", "AP", row)
+        sheet[f"AK{row}"] = value_or_missing(detail["Rolling Survey Year"])
+        sheet[f"AL{row}"] = value_or_missing(detail["Rolling Weekday Ridership"])
+        sheet[f"AM{row}"] = value_or_missing(detail["Rolling Weekday Target"])
+        sheet[f"AN{row}"] = sample_rate_formula("AM", "AL", row)
+        sheet[f"AO{row}"] = value_or_missing(detail["Rolling Weekday Achieved Samples"])
+        sheet[f"AP{row}"] = sample_rate_formula("AO", "AL", row)
+        sheet[f"AQ{row}"] = value_or_missing(detail["Rolling Weekend Ridership"])
+        sheet[f"AR{row}"] = value_or_missing(detail["Rolling Weekend Target"])
+        sheet[f"AS{row}"] = sample_rate_formula("AR", "AQ", row)
+        sheet[f"AT{row}"] = value_or_missing(detail["Rolling Weekend Achieved Samples"])
+        sheet[f"AU{row}"] = sample_rate_formula("AT", "AQ", row)
 
     for rows in operator_rows.values():
         if len(rows) > 1:
-            sheet.merge_cells(f"AA{rows[0]}:AA{rows[-1]}")
+            sheet.merge_cells(f"AJ{rows[0]}:AJ{rows[-1]}")
 
     total = SAMPLE_TOTAL_ROW
     sheet[f"B{total}"] = "TOTAL (all operators and modes)"
-    for column in ("D", "E", "F", "I", "K", "N", "P", "S", "U", "X", "Z", "AA", "AC", "AE", "AF", "AH",
-                   "AK", "AL", "AN", "AP", "AQ", "AS"):
+    for column in ("D", "E", "F", "I", "K", "N", "P", "S", "U", "X", "Z", "AC", "AE", "AF", "AH",
+                   "AJ", "AL", "AM", "AO", "AQ", "AR", "AT"):
         sheet[f"{column}{total}"] = sample_sum_formula(column)
     for ridership, initial, initial_rate, target, target_rate in (
         ("D", "F", "G", "I", "H"), ("E", "K", "L", "N", "M"),
@@ -2501,15 +2498,14 @@ def write_sample_sheet(workbook):
     ):
         sheet[f"{initial_rate}{total}"] = f'=IF({ridership}{total}=0,"Missing",{initial}{total}/{ridership}{total})'
         sheet[f"{target_rate}{total}"] = f'=IF({ridership}{total}=0,"Missing",{target}{total}/{ridership}{total})'
-    sheet[f"AB{total}"] = f'=IF(Z{total}=0,"Missing",AA{total}/Z{total})'
     sheet[f"AD{total}"] = sample_total_rate_formula("AC", "Z")
     sheet[f"AG{total}"] = sample_total_rate_formula("AF", "AE")
     sheet[f"AI{total}"] = sample_total_rate_formula("AH", "AE")
-    sheet[f"AM{total}"] = sample_total_rate_formula("AL", "AK")
-    sheet[f"AO{total}"] = sample_total_rate_formula("AN", "AK")
-    sheet[f"AR{total}"] = sample_total_rate_formula("AQ", "AP")
-    sheet[f"AT{total}"] = sample_total_rate_formula("AS", "AP")
-    for position in range(4, 47):
+    sheet[f"AN{total}"] = sample_total_rate_formula("AM", "AL")
+    sheet[f"AP{total}"] = sample_total_rate_formula("AO", "AL")
+    sheet[f"AS{total}"] = sample_total_rate_formula("AR", "AQ")
+    sheet[f"AU{total}"] = sample_total_rate_formula("AT", "AQ")
+    for position in range(4, 48):
         letter = get_column_letter(position)
         header = sheet.cell(row=12, column=position).value or ""
         if "rate" in header.lower() or "margin of error" in header.lower():
@@ -2522,14 +2518,25 @@ def write_sample_sheet(workbook):
             sheet[f"{letter}{row}"].number_format = number_format
 
     apply_sample_styles(sheet)
+    from openpyxl.comments import Comment
+    bart_row = next(row for row in range(SAMPLE_FIRST_ROW, SAMPLE_LAST_ROW + 1) if sheet[f"B{row}"].value == "BART")
+    sheet[f"AM{bart_row}"].comment = Comment(
+        "Phase One (the postcard survey) had no numeric target. Only Phase Two (tablet interviews) had a target of 9,956 (from Table 2 in the report).",
+        "", width=320, height=110,
+    )
+    sheet[f"AO{bart_row}"].comment = Comment(
+        "The postcard survey + the tablet interviews resulted in a total of 32,335 records.",
+        "", width=320, height=90,
+    )
     sheet.freeze_panes = f"D{SAMPLE_FIRST_ROW}"
-    sheet.sheet_view.pane.topLeftCell = "D44"
+
+    sheet.sheet_view.pane.topLeftCell = "D34"
     return sheet
 
 
 def apply_sample_styles(sheet):
     thin, double = "thin", "double"
-    block_left = {2: double, 16: double, 26: double, 36: double, 11: thin, 21: thin, 31: thin, 42: thin}
+    block_left = {2: double, 16: double, 26: double, 36: thin, 37: double, 11: thin, 21: thin, 31: thin, 43: thin}
     fill_cells = {(10, 2), (11, 2), (11, 3), (11, 4), (12, 4), (12, 5)}
 
     sheet["B1"].font = Font(italic=True, color="595959")
@@ -2584,8 +2591,8 @@ def apply_sample_styles(sheet):
     for row in range(10, SAMPLE_TOTAL_ROW + 1):
         top = double if row == 10 else (thin if row == 12 else None)
         bottom = double if row == SAMPLE_TOTAL_ROW else (thin if row in (10, 11, 12, SAMPLE_LAST_ROW) else None)
-        for position in range(2, 47):
-            right = double if position in (5, 46) else None
+        for position in range(2, 48):
+            right = double if position in (5, 47) else None
             left = block_left.get(position)
             if position == 5 and row >= 12:
                 left = thin
@@ -2600,6 +2607,8 @@ def apply_sample_styles(sheet):
     sheet.column_dimensions["A"].width = 6
     sheet.column_dimensions["B"].width = 12.45
     sheet.column_dimensions["C"].width = 10
+    sheet.column_dimensions["D"].width = 10
+    sheet.column_dimensions["AJ"].width = 11
     for row, height in {1: 50.5, 2: 15, 9: 15, 10: 15, 11: 16, 12: 46, SAMPLE_TOTAL_ROW: 15, SAMPLE_TOTAL_ROW + 1: 15}.items():
         sheet.row_dimensions[row].height = height
 
@@ -2612,6 +2621,7 @@ def write_cost_sheet(workbook):
     first = SAMPLE_FIRST_ROW - 1
     sample_total = SAMPLE_TOTAL_ROW
     sheet = workbook.create_sheet("Cost")
+    sheet.sheet_view.zoomScale = 70
 
     operators = OPERATOR_ORDER
     last = 11 + len(operators)
@@ -2674,16 +2684,35 @@ def write_cost_sheet(workbook):
         sheet[f"{column}11"] = text
     for column, text in zip("JKLMNO", subheaders):
         sheet[f"{column}11"] = text
-    sheet["P11"] = "Target samples (weekday only)"
+    sheet["P11"] = "Target samples (weekday + weekend)"
     sheet["Q11"] = "Survey year"
-    sheet["R11"] = "Target samples"
-    sheet["S11"] = "Cost"
+    sheet["R11"] = "Target samples (weekday + weekend)"
+    sheet["R11"].comment = Comment(
+        "Weekend targets are often not available from published reports, so the weekend achieved samples are used instead.",
+        "MTC",
+    )
+    sheet["S11"] = "Cost in nominal dollars (survey year's prices)"
+    sheet["T11"] = "Cost in 2026$"
+    sheet["U11"] = f"Large operator's share at {share}"
 
     # AC Transit and Dumbarton share one last survey cost, split by their target samples (column R).
     ac_transit_name = OPERATOR_DISPLAY_NAMES["AC TRANSIT"]
     dumbarton_name = OPERATOR_DISPLAY_NAMES["DUMBARTON"]
-    shared_survey_cost = last_survey_by_display_name[ac_transit_name]["Cost"]
-    assert isinstance(shared_survey_cost, float), "AC Transit & Dumbarton Express cost is missing"
+    # A previous survey cost is used only when its Last Surveys year matches the survey year on the Sample tab.
+    sample_survey_year_by_name = {}
+    for detail in draft_detail_rows:
+        sample_survey_year_by_name.setdefault(detail["Operator Display Name"], detail["Rolling Survey Year"])
+
+
+    def previous_cost_if_same_year(display_name):
+        last_survey = last_survey_by_display_name.get(display_name)
+        if last_survey is None or sample_survey_year_by_name.get(display_name) != last_survey["Year"]:
+            return "Missing"
+        return last_survey["Cost"]
+
+
+    shared_survey_cost = previous_cost_if_same_year(ac_transit_name)
+    shared_cost_is_current = shared_survey_cost != "Missing" and isinstance(shared_survey_cost, float)
     ac_row = 12 + operators.index(ac_transit_name)
     dumbarton_row = 12 + operators.index(dumbarton_name)
 
@@ -2704,10 +2733,12 @@ def write_cost_sheet(workbook):
         sheet[f"M{row}"] = f"=cost_2yr_high*K{row}"
         sheet[f"N{row}"] = f'=IF($C{row}="Yes",L{row}*{COST_SHARE_PAID},"")'
         sheet[f"O{row}"] = f'=IF($C{row}="Yes",M{row}*{COST_SHARE_PAID},"")'
-        sheet[f"P{row}"] = f"={sumif('AA', first + 1, row)}"
-        sheet[f"Q{row}"] = f"=VLOOKUP(B{row},{s}!$B${first + 1}:$AJ${sample_total},35,FALSE)"
-        sheet[f"R{row}"] = f"={sumif('AL', first + 1, row)}+{sumif('AQ', first + 1, row)}"
-        if name == ac_transit_name:
+        sheet[f"P{row}"] = f"={sumif('AJ', first + 1, row)}"
+        sheet[f"Q{row}"] = f"=VLOOKUP(B{row},{s}!$B${first + 1}:$AK${sample_total},36,FALSE)"
+        sheet[f"R{row}"] = f"={sumif('AM', first + 1, row)}+{sumif('AT', first + 1, row)}"
+        if name in (ac_transit_name, dumbarton_name) and not shared_cost_is_current:
+            sheet[f"S{row}"] = "Missing"
+        elif name == ac_transit_name:
             sheet[f"S{row}"] = (
                 f"=IF(R{ac_row}+R{dumbarton_row}=0,{shared_survey_cost},"
                 f"{shared_survey_cost}*R{ac_row}/(R{ac_row}+R{dumbarton_row}))"
@@ -2717,15 +2748,15 @@ def write_cost_sheet(workbook):
                 f"=IF(R{ac_row}+R{dumbarton_row}=0,0,"
                 f"{shared_survey_cost}*R{dumbarton_row}/(R{ac_row}+R{dumbarton_row}))"
             )
-        elif name == OPERATOR_DISPLAY_NAMES["MUNI"]:
-            sheet[f"S{row}"] = MUNI_2017_COST
         else:
-            sheet[f"S{row}"] = last_survey_by_display_name.get(name, {}).get("Cost", "Missing")
+            sheet[f"S{row}"] = previous_cost_if_same_year(name)
         if isinstance(sheet[f"S{row}"].value, float) or name in (ac_transit_name, dumbarton_name):
             sheet[f"S{row}"].number_format = '"$"#,##0'
+        sheet[f"T{row}"] = f'=IFERROR(VLOOKUP(Q{row},$AB$13:$AE$22,4,FALSE)*S{row},"Missing")'
+        sheet[f"U{row}"] = f'=IF($C{row}="Yes",IFERROR(T{row}*{COST_SHARE_PAID},"Missing"),"")'
 
     sheet[f"B{total}"] = "TOTAL"
-    for column in "DEFGHIJKLMNOPR":
+    for column in "DEFGHIJKLMNOPRTU":
         sheet[f"{column}{total}"] = f"=SUM({column}12:{column}{last})"
     for column in "EK":
         sheet[f"{column}{total}"] = f"=SUM({column}12:{column}{last})"
@@ -2735,6 +2766,7 @@ def write_cost_sheet(workbook):
     sheet[f"G{mtc}"] = f"=G{total}-I{total}"
     sheet[f"L{mtc}"] = f"=L{total}-N{total}"
     sheet[f"M{mtc}"] = f"=M{total}-O{total}"
+    sheet[f"T{mtc}"] = f"=T{total}-U{total}"
     # Snapshot 2023 cost, read from Cost_2023Snapshot.csv.
     sheet[f"P{mtc}"] = SNAPSHOT_2023_COST
 
@@ -2743,17 +2775,137 @@ def write_cost_sheet(workbook):
     sheet[f"G{annual}"] = f"=G{mtc}/{years_4}"
     sheet[f"L{annual}"] = f"=L{mtc}/{years_2}"
     sheet[f"M{annual}"] = f"=M{mtc}/{years_2}"
+    sheet[f"T{annual}"] = f"=T{mtc}/{MTC_ANNUAL_COST_YEARS_2026}"
+
+    # Cost per survey for each option, and the chart labels that feed the Cost tab chart.
+    per_survey = annual + 2
+    chart_labels = per_survey + 3
+    sheet[f"F{per_survey}"] = "4-year option, low"
+    sheet[f"G{per_survey}"] = "4-year option, high"
+    sheet[f"L{per_survey}"] = "2-year option, low"
+    sheet[f"M{per_survey}"] = "2-year option, high"
+    sheet[f"P{per_survey}"] = "2023 Snapshot"
+    sheet[f"T{per_survey}"] = "7-year rolling"
+    sheet[f"B{per_survey + 1}"] = "cost per survey"
+    sheet[f"F{per_survey + 1}"] = f"=F{total}/D{total}"
+    sheet[f"G{per_survey + 1}"] = f"=G{total}/D{total}"
+    sheet[f"L{per_survey + 1}"] = f"=L{total}/J{total}"
+    sheet[f"M{per_survey + 1}"] = f"=M{total}/J{total}"
+    sheet[f"P{per_survey + 1}"] = f"=P{mtc}/P{total}"
+    sheet[f"T{per_survey + 1}"] = f"=T{total}/R{total}"
+    for column in "FGLMPT":
+        sheet[f"{column}{per_survey + 1}"].number_format = '"$"#,##0'
+    sheet[f"B{chart_labels}"] = "Chart labels (do not delete)"
+    for column, source in zip("FGHIJK", (f"F{per_survey}", f"G{per_survey}", f"L{per_survey}", f"M{per_survey}", f"P{per_survey}", f"T{per_survey}")):
+        sheet[f"{column}{chart_labels}"] = f"={source}"
+
+    from openpyxl.chart.marker import DataPoint
+    from openpyxl.chart import BarChart, Reference, Series
+    from openpyxl.chart.label import DataLabelList
+    from openpyxl.chart.layout import Layout, ManualLayout
+    from openpyxl.chart.text import RichText, Text
+    from openpyxl.chart.title import Title
+    from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
+    from openpyxl.drawing.text import CharacterProperties, Paragraph, ParagraphProperties, RegularTextRun
+    from openpyxl.chart.shapes import GraphicalProperties
+    from openpyxl.chart.axis import ChartLines
+    from openpyxl.drawing.line import LineProperties
+    cost_chart = BarChart()
+    cost_chart.type = "col"
+    cost_chart.grouping = "clustered"
+    cost_chart.roundedCorners = False
+    title_props = CharacterProperties(sz=1400, b=True, solidFill="595959")
+    cost_chart.title = Title(
+        tx=Text(rich=RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=title_props), r=[RegularTextRun(rPr=title_props, t="Cost per survey")])])),
+        overlay=False,
+    )
+    cost_chart.y_axis.number_format = '"$"#,##0'
+    cost_chart.y_axis.majorGridlines = ChartLines(spPr=GraphicalProperties(ln=LineProperties(solidFill="D9D9D9", w=9525)))
+    cost_chart.y_axis.scaling.min = 0
+    cost_chart.x_axis.delete = False
+    cost_chart.y_axis.delete = False
+    cost_chart.legend = None
+    cost_chart.layout = Layout(
+        manualLayout=ManualLayout(layoutTarget="inner", xMode="edge", yMode="edge", x=0.12, y=0.15, w=0.86, h=0.7)
+    )
+    cost_series = Series(
+        Reference(sheet, min_col=6, max_col=11, min_row=per_survey + 1, max_row=per_survey + 1),
+        title="cost per survey",
+    )
+    # The values are the union of the cost-per-survey cells, which skip the columns between options.
+    cost_series.val.numRef.f = (
+        f"(Cost!$F${per_survey + 1}:$G${per_survey + 1},Cost!$L${per_survey + 1}:$M${per_survey + 1},"
+        f"Cost!$P${per_survey + 1},Cost!$T${per_survey + 1})"
+    )
+    cost_series.graphicalProperties = GraphicalProperties(solidFill="1B5E73")
+    cost_series.invertIfNegative = False
+    # Bar colors follow the sample charts: teal for 4-year, light blue for 2-year, orange for the 2023 snapshot, purple for the rolling survey.
+    for index, color in enumerate(("1B5E73", "1B5E73", "8FD0E0", "8FD0E0", "C55A11", "6B4C9A")):
+        point = DataPoint(idx=index)
+        point.graphicalProperties = GraphicalProperties(solidFill=color)
+        cost_series.dPt.append(point)
+    cost_series.dLbls = DataLabelList(
+        showVal=True,
+        showSerName=False,
+        showCatName=False,
+        showLegendKey=False,
+        showPercent=False,
+        numFmt='"$"#,##0',
+    )
+    cost_chart.series.append(cost_series)
+    cost_chart.set_categories(Reference(sheet, min_col=6, max_col=11, min_row=chart_labels, max_row=chart_labels))
+    cost_chart.gapWidth = 219
+    cost_chart.overlap = -27
+    cost_chart.anchor = TwoCellAnchor(
+        _from=AnchorMarker(col=7, colOff=0, row=chart_labels + 2, rowOff=0),
+        to=AnchorMarker(col=13, colOff=0, row=chart_labels + 17, rowOff=0),
+    )
+    sheet.add_chart(cost_chart)
+
+    # Inflation assumptions used by column T. 2026 is the base year, so its factor is 1.
+    inflation_base_row = 13 + sorted(CPI_BY_YEAR).index(2025)
+    sheet["AB10"] = "Inflation assumptions"
+    sheet.merge_cells("AB11:AB12")
+    sheet["AB11"] = "Year"
+    sheet["AC11"] = "Consumer Price Index"
+    sheet["AD11"] = "To convert to 2025$"
+    sheet["AE11"] = "To convert to 2026$"
+    sheet["AC12"] = "(1982 - 1984 Ref)"
+    for index, (year, cpi) in enumerate(sorted(CPI_BY_YEAR.items())):
+        row = 13 + index
+        sheet[f"AB{row}"] = year
+        sheet[f"AC{row}"] = cpi
+        sheet[f"AD{row}"] = f"=AC${inflation_base_row}/AC{row}"
+        sheet[f"AE{row}"] = f"=AD{row}*{FACTOR_2025_TO_2026}"
+    sheet["AB22"] = 2026
+    sheet["AE22"] = 1
+    sheet["AB27"] = "Source:"
+    sheet["AB28"] = (
+        "https://github.com/BayAreaMetro/modeling-website/wiki/InflationAssumptions (which uses data from Bureau of Labor Statistics)"
+    )
+    sheet["AB29"] = (
+        f"The factor of {FACTOR_2025_TO_2026} to convert from 2025$ to 2026$ came from "
+        "https://www.in2013dollars.com/us/inflation/2025?amount=1"
+    )
+    for coord in ("AB11", "AC11", "AD11", "AE11", "AB10"):
+        sheet[coord].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    sheet["AB10"].font = Font(bold=True)
+    for column in "AB AC AD AE".split():
+        sheet.column_dimensions[column].width = 14
+    for row in range(13, 23):
+        sheet[f"AC{row}"].number_format = "0.00"
+        sheet[f"AD{row}"].number_format = "0.00"
+        sheet[f"AE{row}"].number_format = "0.00"
 
     sheet.column_dimensions["B"].width = 20
-    sheet.column_dimensions["C"].width = 9.81640625
-    for column in "DEFGHIJKLMNOPQRS":
-        sheet.column_dimensions[column].width = 10
+    for column in "CDEFGHIJKLMNOPQRSTU":
+        sheet.column_dimensions[column].width = 11
     sheet.row_dimensions[3].height = 29
-    sheet.row_dimensions[11].height = 60
+    sheet.row_dimensions[11].height = 87
 
     blue = "FF0070C0"
     teal, light, orange, purple, grey = "FF1B5E73", "FF8FD0E0", "FFC55A11", "FF6B4C9A", "FFE7E6E6"
-    block_fill = {"B": grey, "C": grey, "P": orange}
+    block_fill = {"B": grey, "C": grey, "P": orange, "T": purple, "U": purple}
     block_fill.update({c: teal for c in "DEFGHI"})
     block_fill.update({c: light for c in "JKLMNO"})
     block_fill.update({c: purple for c in "QRS"})
@@ -2789,20 +2941,24 @@ def write_cost_sheet(workbook):
             sheet[f"{column}{row}"].number_format = "0.0%"
         for column in "FGHILMNO":
             sheet[f"{column}{row}"].number_format = '"$"#,##0'
+        sheet[f"T{row}"].number_format = '"$"#,##0'
+        sheet[f"U{row}"].number_format = '"$"#,##0'
     for coord in ("C4", "D4", "C5", "D5"):
         sheet[coord].number_format = '"$"#,##0'
-    for column in "FGHILMNO":
+    for column in "FGHILMNOTU":
         sheet[f"{column}{total}"].number_format = '"$"#,##0'
     for row in (mtc, annual):
         for column in "FGLM":
             sheet[f"{column}{row}"].number_format = '"$"#,##0'
+    sheet[f"T{mtc}"].number_format = '"$"#,##0'
+    sheet[f"T{annual}"].number_format = '"$"#,##0'
     for column in "DJPR":
         sheet[f"{column}{total}"].number_format = "#,##0"
     for column in "EK":
         sheet[f"{column}{total}"].number_format = "0.0%"
     sheet[f"P{mtc}"].number_format = '"$"#,##0'
     sheet[f"E{annual}"].number_format = "0.0%"
-    for column in "BCDEFGHIJKLMNOPR":
+    for column in "BCDEFGHIJKLMNOPRTU":
         sheet[f"{column}{total}"].font = Font(bold=True)
     for column in "BFGLMP":
         sheet[f"{column}{mtc}"].font = Font(bold=True)
@@ -2816,12 +2972,9 @@ def write_cost_sheet(workbook):
 
     side("C3", left="double", top="thin", bottom="thin")
     for row in range(10, annual + 1):
-        for column in "BDJPQ":
-            side(f"{column}{row}", left="double")
-        side(f"S{row}", right="double")
-    side("C10", left="double")
-    side("C11", left="double")
-    for column in "BCDEFGHIJKLMNOPQRS":
+        side(f"B{row}", left="double")
+        side(f"U{row}", right="double")
+    for column in "BCDEFGHIJKLMNOPQRSTU":
         side(f"{column}10", top="double", bottom="thin")
         side(f"{column}11", top="thin", bottom="thin")
         side(f"{column}12", top="thin")
@@ -2834,6 +2987,27 @@ def write_cost_sheet(workbook):
             top=Side(style=edges.get("top")),
             bottom=Side(style=edges.get("bottom")),
         )
+
+    header_colors = {"F": teal, "G": teal, "L": light, "M": light, "P": orange, "T": purple}
+    for column, color in header_colors.items():
+        sheet[f"{column}{per_survey}"].fill = PatternFill(fill_type="solid", start_color=color, end_color=color)
+        sheet[f"{column}{per_survey}"].font = Font(color="FF404040" if color == light else "FFFFFFFF")
+    for row in range(per_survey - 1, per_survey + 2):
+        for column_index in range(2, 22):
+            top = "double" if row == per_survey - 1 else None
+            bottom = "double" if row == per_survey + 1 else None
+            left = "double" if column_index == 2 else None
+            right = "double" if column_index == 21 else None
+            sheet.cell(row=row, column=column_index).border = Border(
+                left=Side(style=left), right=Side(style=right), top=Side(style=top), bottom=Side(style=bottom)
+            )
+    for column in "BCDEFGHIJK":
+        sheet[f"{column}{chart_labels}"].font = Font(color="FF808080")
+    for column in "FGHIJK":
+        sheet[f"{column}{chart_labels}"].alignment = Alignment(vertical="center", wrap_text=True)
+    sheet.row_dimensions[chart_labels].height = 45
+    for column in "FGLMPT":
+        sheet[f"{column}{per_survey}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     names = {
         "cost_4yr_low": "Cost!$C$4",
@@ -2875,7 +3049,6 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
     sample_series_specs = [
         ("4-year target sampling rate", "1B5E73"),
         ("2-year target sampling rate", "8FD0E0"),
-        ("2023 snapshot target sampling rate", "C55A11"),
         ("2023 snapshot achieved sampling rate", "F4B183"),
         ("Last rolling survey target sampling rate", "6B4C9A"),
         ("Last rolling survey achieved sampling rate", "C9B8E0"),
@@ -2951,10 +3124,10 @@ with pd.ExcelWriter(EXCEL_PATH, engine="openpyxl") as writer:
         return chart
 
     sample_worksheet.add_chart(
-        make_sample_rate_chart("Weekday Sample Rate", [8, 18, 28, 30, 39, 41], (42, 76), 0.5)
+        make_sample_rate_chart("Weekday Sample Rate", [8, 18, 30, 40, 42], (42, 76), 0.3)
     )
     sample_worksheet.add_chart(
-        make_sample_rate_chart("Weekend Sample Rate", [13, 23, 33, 35, 44, 46], (77, 111), 0.35)
+        make_sample_rate_chart("Weekend Sample Rate", [13, 23, 35, 45, 47], (77, 111), 0.4)
     )
 display(Markdown(f"Excel output written to `results/{EXCEL_PATH.name}`."))
 ```
