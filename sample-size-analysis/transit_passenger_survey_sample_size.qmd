@@ -343,9 +343,311 @@ joint_distribution.style.format({
 )
 ```
 
+## Build the BATS 2023 distribution
+### Source data
+
+This section repeats the steps in Section 7.3 using the 2023 Bay Area Travel Survey (BATS) tour mode choice targets in `tour_mode_choice_BATS2023_targets.csv`. Unlike the workbook above, this file covers all tour modes, so transit tours are selected in the next step. The file reports weighted tours (`num_tours_weighted`) rather than weighted transit trips.
+
+```{python}
+#| label: read-bats-source-data
+BATS_TARGETS = Path(
+  r"M:\Development\Travel Model One\Calibration\Version 1.7"
+  r"\2023_BATS_Summaries\pipeline_mt_20261116"
+  r"\tour_mode_choice_BATS2023_targets.csv"
+)
+BATS_SOURCE_COLUMNS = [
+  "auto_suff",
+  "indiv_joint",
+  "tour_purpose",
+  "simple_purpose",
+  "tour_mode",
+  "num_tours_unweighted",
+  "num_tours_weighted",
+  "tour_mode_label",
+]
+
+bats_source_data = pd.read_csv(BATS_TARGETS)
+
+if bats_source_data.columns.tolist() != BATS_SOURCE_COLUMNS:
+  raise ValueError(
+    f"Unexpected source columns: {bats_source_data.columns.tolist()}"
+  )
+if bats_source_data.empty:
+  raise ValueError("The BATS 2023 targets file contains no data.")
+if bats_source_data["num_tours_weighted"].isna().any():
+  raise ValueError("num_tours_weighted contains missing values.")
+
+pd.DataFrame({
+  "Check": [
+    "Rows imported",
+    "Weighted tours, all modes",
+    "Unweighted tours, all modes",
+  ],
+  "Value": [
+    f"{len(bats_source_data):,}",
+    f"{bats_source_data['num_tours_weighted'].sum():,.1f}",
+    f"{bats_source_data['num_tours_unweighted'].sum():,}",
+  ],
+})
+```
+
+### Data Preparation
+
+The file is reduced to the same eight calibration transit modes and 18 segments used in Section 7.3.
+
+- **Transit modes.** Tour modes 9–18, 22, and 23 are retained. Walk-access and drive-access variants of Local, Express Bus, Heavy Rail, and Commuter Rail are each combined into one calibration mode. Light rail (modes 10 and 15) and ferry (modes 22 and 23) are split by Walk and Drive access, matching the calibration modes above.
+- **Purposes.** The six individual purposes (Work, University, School, Individual Maintenance, Individual Discretionary, and Individual At-Work) are retained. Joint tours (`simple_purpose` = `joint`) are excluded because they are not one of the six calibration purposes.
+- **Auto ownership.** `Autos=0`, `Autos<Workers`, and `Autos>=Workers` are relabeled to match the categories used elsewhere in this document.
+
+```{python}
+#| label: recode-bats-source-data
+BATS_PURPOSE_MAP = {
+  "work": 1,
+  "university": 2,
+  "school": 3,
+  "ind_maint": 4,
+  "ind_disc": 5,
+  "atwork": 6,
+}
+BATS_AUTO_OWNERSHIP_MAP = {
+  "Autos=0": "Autos = 0",
+  "Autos<Workers": "Autos < Workers",
+  "Autos>=Workers": "Autos >= Workers",
+}
+BATS_TOUR_MODE_MAP = {
+  9: "Local",
+  14: "Local",
+  10: "LRT-Walk",
+  15: "LRT-Drive",
+  22: "Ferry-Walk",
+  23: "Ferry-Drive",
+  11: "Express Bus",
+  16: "Express Bus",
+  12: "Heavy Rail",
+  17: "Heavy Rail",
+  13: "Commuter Rail",
+  18: "Commuter Rail",
+}
+
+bats_analysis_data = bats_source_data.loc[
+  bats_source_data["tour_mode"].isin(BATS_TOUR_MODE_MAP)
+  & bats_source_data["simple_purpose"].isin(BATS_PURPOSE_MAP)
+].copy()
+bats_analysis_data["Purpose Number"] = bats_analysis_data[
+  "simple_purpose"
+].map(BATS_PURPOSE_MAP)
+bats_analysis_data["Detailed Purpose"] = bats_analysis_data[
+  "Purpose Number"
+].map(PURPOSE_MAP)
+bats_analysis_data["Auto Ownership"] = bats_analysis_data["auto_suff"].map(
+  BATS_AUTO_OWNERSHIP_MAP
+)
+bats_analysis_data["Detailed Mode"] = bats_analysis_data["tour_mode"].map(
+  BATS_TOUR_MODE_MAP
+)
+
+if bats_analysis_data[required_fields].isna().any().any():
+  raise ValueError("One or more BATS categories could not be recoded.")
+
+bats_tour_weight_total = bats_analysis_data["num_tours_weighted"].sum()
+pd.DataFrame({
+  "Check": [
+    "Transit rows retained",
+    "Weighted transit tours",
+    "Unweighted transit tours",
+  ],
+  "Value": [
+    f"{len(bats_analysis_data):,}",
+    f"{bats_tour_weight_total:,.1f}",
+    f"{bats_analysis_data['num_tours_unweighted'].sum():,}",
+  ],
+})
+```
+
+### Historical distribution by segment and calibration mode
+
+Each cell is its Purpose × Auto Ownership × calibration-mode combination's share of all weighted BATS 2023 transit tours. As in Section 7.3, the 144 percentage cells sum to 100% collectively, and `Row Total (Segment Incidence)` shows each segment's share across all eight calibration transit modes. Below each share, `n` is the raw (unweighted) number of surveyed tours behind that cell.
+
+```{python}
+#| label: bats-joint-distribution
+#| echo: false
+bats_joint_distribution = (
+  bats_analysis_data.pivot_table(
+    index=["Purpose Number", "Auto Ownership"],
+    columns="Detailed Mode",
+    values="num_tours_weighted",
+    aggfunc="sum",
+    fill_value=0,
+  )
+  .reindex(index=segment_index, columns=DETAILED_MODES, fill_value=0)
+  .div(bats_tour_weight_total)
+  .reset_index()
+)
+bats_joint_distribution.columns.name = None
+bats_joint_distribution.insert(
+  1,
+  "Detailed Purpose",
+  bats_joint_distribution["Purpose Number"].map(PURPOSE_MAP),
+)
+
+if bats_joint_distribution.shape != (18, 11):
+  raise RuntimeError(
+    f"Expected an 18 by 8 matrix; found {bats_joint_distribution.shape[0]} "
+    f"rows and {bats_joint_distribution.shape[1] - 3} mode columns."
+  )
+if not np.isclose(
+  bats_joint_distribution[DETAILED_MODES].to_numpy().sum(),
+  1.0,
+):
+  raise RuntimeError("The 144 BATS calibration-mode cells do not sum to 100%.")
+
+bats_joint_distribution["Row Total (Segment Incidence)"] = (
+  bats_joint_distribution[DETAILED_MODES].sum(axis="columns")
+)
+
+bats_raw_n = (
+  bats_analysis_data.pivot_table(
+    index=["Purpose Number", "Auto Ownership"],
+    columns="Detailed Mode",
+    values="num_tours_unweighted",
+    aggfunc="sum",
+    fill_value=0,
+  )
+  .reindex(index=segment_index, columns=DETAILED_MODES, fill_value=0)
+  .reset_index(drop=True)
+)
+bats_raw_n["Row Total (Segment Incidence)"] = bats_raw_n.sum(axis="columns")
+
+bats_joint_display = bats_joint_distribution.copy()
+for column in [*DETAILED_MODES, "Row Total (Segment Incidence)"]:
+  bats_joint_display[column] = [
+    f"{share:.2%}<br>n={n:,}"
+    for share, n in zip(bats_joint_distribution[column], bats_raw_n[column])
+  ]
+
+table_caption(
+  "BATS 2023 historical distribution by segment and calibration mode, "
+  "with raw (unweighted) tour counts."
+)
+bats_joint_display.style.set_table_attributes(
+  'class="eight-mode-table"'
+).hide(axis="index").hide(
+  axis="columns",
+  subset=["Purpose Number"],
+)
+```
+
+### Mode distribution inside each segment
+
+The shares above are relative to all transit tours. The share needed for the sample-size calculation is the within-segment share, $p_{jd}$, which is the portion of segment $j$'s weighted tours that use calibration mode $d$:
+
+$$
+p_{jd}=\frac{\text{weighted tours in segment } j \text{ using mode } d}{\text{weighted tours in segment } j}.
+$$
+
+Equivalently, each cell in the previous table is divided by its `Row Total (Segment Incidence)`. Each row therefore sums to 100%. `n` is again the raw (unweighted) tour count, and the row total shows the segment's total raw n.
+
+```{python}
+#| label: bats-within-segment-distribution
+#| echo: false
+bats_segment_totals = bats_joint_distribution["Row Total (Segment Incidence)"]
+if (bats_segment_totals <= 0).any():
+  raise RuntimeError("A BATS segment has no weighted transit tours.")
+
+bats_within_segment = bats_joint_distribution.copy()
+bats_within_segment[DETAILED_MODES] = bats_joint_distribution[
+  DETAILED_MODES
+].div(bats_segment_totals, axis="index")
+bats_within_segment = bats_within_segment.drop(
+  columns="Row Total (Segment Incidence)"
+)
+
+if not np.allclose(bats_within_segment[DETAILED_MODES].sum(axis="columns"), 1.0):
+  raise RuntimeError("Within-segment BATS shares do not sum to 100% per row.")
+
+bats_within_display = bats_within_segment.copy()
+for column in DETAILED_MODES:
+  bats_within_display[column] = [
+    f"{share:.2%}<br>n={n:,}"
+    for share, n in zip(bats_within_segment[column], bats_raw_n[column])
+  ]
+bats_within_display["Segment Total"] = [
+  f"100.00%<br>n={n:,}"
+  for n in bats_raw_n["Row Total (Segment Incidence)"]
+]
+
+table_caption(
+  "BATS 2023 mode distribution inside each segment, "
+  "with raw (unweighted) tour counts."
+)
+bats_within_display.style.set_table_attributes(
+  'class="eight-mode-table"'
+).hide(axis="index").hide(
+  axis="columns",
+  subset=["Purpose Number"],
+)
+```
+
+### Required n for ±3 percentage points
+
+For each segment × calibration-mode cell, the number of completes in the segment needed for a ±3 percentage-point margin of error at 95% confidence is
+
+$$
+n_{jd}=\left\lceil\frac{1.96^2\,p_{jd}(1-p_{jd})}{0.03^2}\right\rceil,
+$$
+
+using the within-segment share $p_{jd}$ from Section 7.4.4. Because every calibration mode in a segment must meet the target, the segment requirement is the largest $n_{jd}$ across its eight modes, which is the mode closest to 50%. `Binding Mode` and `Binding p` identify that mode and its within-segment share. For comparison, the conservative assumption of $p=0.50$ requires 1,068 completes in every segment.
+
+```{python}
+#| label: bats-required-n-3pct
+#| echo: false
+BATS_Z = 1.96
+BATS_MOE = 0.03
+
+bats_cell_n = np.ceil(
+  BATS_Z ** 2
+  * bats_within_segment[DETAILED_MODES]
+  * (1 - bats_within_segment[DETAILED_MODES])
+  / BATS_MOE ** 2
+).astype(int)
+
+bats_required_n = bats_within_segment[
+  ["Purpose Number", "Detailed Purpose", "Auto Ownership"]
+].copy()
+for column in DETAILED_MODES:
+  bats_required_n[column] = bats_cell_n[column].map("{:,}".format)
+bats_required_n["Segment Requirement"] = bats_cell_n.max(
+  axis="columns"
+).map("{:,}".format)
+bats_required_n["Binding Mode"] = bats_cell_n.idxmax(axis="columns")
+bats_required_n["Binding p"] = [
+  bats_within_segment.loc[row, mode]
+  for row, mode in bats_required_n["Binding Mode"].items()
+]
+bats_required_n["Binding p"] = bats_required_n["Binding p"].map("{:.2%}".format)
+bats_required_n["Raw n Available"] = bats_raw_n[
+  "Row Total (Segment Incidence)"
+].map("{:,}".format)
+
+table_caption(
+  "Completes needed within each segment for a ±3 percentage-point margin "
+  "of error at 95% confidence, based on the BATS 2023 within-segment shares."
+)
+bats_required_n.style.set_table_attributes(
+  'class="eight-mode-table"'
+).hide(axis="index").hide(
+  axis="columns",
+  subset=["Purpose Number"],
+)
+```
+
 ## Evaluate incidence thresholds
 
-Segment incidence is the segment's share of total historical transit ridership. For each incidence threshold, the binding segment is the qualifying segment with the lowest incidence. The total-complete columns show the overall survey sample needed for that row's segment to yield 1,068 expected completes for a ±3% margin of error or 385 expected completes for a ±5% margin of error.
+Segment incidence is the segment's share of total historical transit ridership. For each incidence threshold, the binding segment is the qualifying segment with the lowest incidence. The total-complete columns show the overall survey sample needed for that row's segment to yield 1,068 expected completes for a ±3% margin of error or 385 expected completes for a ±5% margin of error. The calculation is shown first with the 2015 data, which assumes $p=0.50$, and then with BATS 2023, which uses the within-segment mode shares from Section 7.4.4.
+
+### 2015 data
+
+Segment incidence is each segment's share of 2015 weighted transit trips (Section 7.3). The later sections of the analysis use this table.
 
 ```{python}
 #| label: segment-incidence-requirements
@@ -424,6 +726,104 @@ segment_requirements.style.format({
   **{
     column: "{:,.0f}"
     for column in REQUIRED_SEGMENT_COMPLETES
+  },
+}).hide(axis="index")
+```
+
+### BATS 2023
+
+Segment incidence is each segment's share of BATS 2023 weighted transit tours (Section 7.4). Instead of $p=0.50$, the required completes within each segment use the BATS within-segment mode shares from Section 7.4.4. As in Section 7.4.5, a segment's requirement is the largest $n_{jd}$ across its eight calibration modes, and `Binding p` is that mode's share. The total survey sample needed for a segment is its required completes divided by its incidence. For each threshold, the overall requirement is set by the qualifying segment with the largest total, which is no longer necessarily the one with the lowest incidence. This table is for comparison; the later sections of the analysis still use the 2015 data.
+
+```{python}
+#| label: bats-segment-incidence-requirements
+#| echo: false
+bats_incidence_column = (
+  "Segment incidence (% of total BATS 2023 transit tours)"
+)
+
+bats_segment_requirements = bats_joint_distribution[
+  ["Purpose Number", "Row Total (Segment Incidence)"]
+].rename(columns={"Row Total (Segment Incidence)": bats_incidence_column})
+bats_segment_requirements.insert(
+  1,
+  "Purpose",
+  bats_segment_requirements["Purpose Number"].map(PURPOSE_MAP),
+)
+bats_segment_requirements.insert(
+  2,
+  "Auto Ownership",
+  bats_joint_distribution["Auto Ownership"],
+)
+
+bats_mode_variance = (
+  bats_within_segment[DETAILED_MODES]
+  * (1 - bats_within_segment[DETAILED_MODES])
+)
+bats_segment_requirements["Binding p"] = [
+  bats_within_segment.loc[index, mode]
+  for index, mode in bats_cell_n.idxmax(axis="columns").items()
+]
+
+bats_required_column = {}
+bats_total_column = {}
+for moe in MOE_SCENARIOS:
+  required_column = f"Required completes for ±{moe:.0%} MOE"
+  total_column = f"Total completes for ±{moe:.0%} MOE"
+  bats_required_column[moe] = required_column
+  bats_total_column[moe] = total_column
+  bats_segment_requirements[required_column] = np.ceil(
+    CONFIDENCE_Z ** 2 * bats_mode_variance.max(axis="columns") / moe ** 2
+  ).astype("int64")
+  bats_segment_requirements[total_column] = np.ceil(
+    bats_segment_requirements[required_column]
+    / bats_segment_requirements[bats_incidence_column]
+  ).astype("int64")
+
+for moe in MOE_SCENARIOS:
+  binding_thresholds_moe = {}
+  for threshold in INCIDENCE_THRESHOLDS:
+    qualifying = bats_segment_requirements[
+      bats_segment_requirements[bats_incidence_column] >= threshold
+    ]
+    if qualifying.empty:
+      continue
+    binding_index = qualifying[bats_total_column[moe]].idxmax()
+    label = "No minimum" if threshold == 0 else f"{threshold:.0%}"
+    binding_thresholds_moe.setdefault(binding_index, []).append(label)
+  bats_segment_requirements[f"Binding at threshold (±{moe:.0%} MOE)"] = [
+    ", ".join(binding_thresholds_moe.get(index, []))
+    for index in bats_segment_requirements.index
+  ]
+
+bats_segment_requirements = bats_segment_requirements[[
+  "Purpose",
+  "Auto Ownership",
+  bats_incidence_column,
+  "Binding p",
+  *[
+    column
+    for moe in MOE_SCENARIOS
+    for column in (bats_required_column[moe], bats_total_column[moe])
+  ],
+  *[f"Binding at threshold (±{moe:.0%} MOE)" for moe in MOE_SCENARIOS],
+]]
+
+if len(bats_segment_requirements) != 18:
+  raise RuntimeError(
+    f"Expected 18 segment rows; found {len(bats_segment_requirements)}."
+  )
+
+table_caption(
+  "BATS 2023 segment incidence and required completes by incidence "
+  "threshold, using BATS within-segment shares."
+)
+bats_segment_requirements.style.format({
+  bats_incidence_column: "{:.2%}",
+  "Binding p": "{:.2%}",
+  **{
+    column: "{:,.0f}"
+    for moe in MOE_SCENARIOS
+    for column in (bats_required_column[moe], bats_total_column[moe])
   },
 }).hide(axis="index")
 ```
@@ -1085,7 +1485,7 @@ if len(adjusted_moe_tables) != expected_scenario_count:
 
 The analysis illustrates the tradeoff between **segment coverage, statistical precision, and total sample size**. Extending a common precision standard to lower-incidence segments can substantially increase the required overall sample.
 
-The scenarios presented here provide a range of possible survey designs. The table in Section 7.8.2 summarizes the coverage–precision–sample-size tradeoff across the alternative scenarios. For example, a 3% incidence threshold with a ±3 percentage-point target provides the specified precision for 9 qualifying segments, which together represent close to 90% of historical weighted transit trips. This scenario requires 33,074 completes under the proportional design, increasing to 34,166 completes after applying the operational sampling-mode minimums. The use of an incidence threshold helps avoid the substantially larger sample sizes required to extend that standard to lower-incidence segments. Other scenarios may be appropriate depending on survey budget and other priorities.
+The scenarios presented here provide a range of possible survey designs. The table in Section 7.9.2 summarizes the coverage–precision–sample-size tradeoff across the alternative scenarios. For example, a 3% incidence threshold with a ±3 percentage-point target provides the specified precision for 9 qualifying segments, which together represent close to 90% of historical weighted transit trips. This scenario requires 33,074 completes under the proportional design, increasing to 34,166 completes after applying the operational sampling-mode minimums. The use of an incidence threshold helps avoid the substantially larger sample sizes required to extend that standard to lower-incidence segments. Other scenarios may be appropriate depending on survey budget and other priorities.
 
 The final design should therefore be selected based on the desired level of segment coverage and precision, together with the total sample size that is feasible to collect. 
 
